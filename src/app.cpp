@@ -366,7 +366,7 @@ void App::check() {
       if (part < np - 1) { partStrokes.push_back(strokes); strokes.clear(); part++; if (q.writeLevel == 0) playStrokes(); return; }  // on to the next part
       bool counts = true; size_t total = 0;
       ok = scoreWriting(q.answer, &counts, &total);
-      said = counts ? "a different shape" : std::to_string(total) + " strokes";
+      said = counts ? tr("a different shape") : std::to_string(total) + tr(" strokes");
       break; }
     case QType::Type:
       if (typed.empty()) return;
@@ -387,18 +387,18 @@ void App::check() {
   if (ok) {
     score++;
     if (k && before < KNOWN_STEP && after >= KNOWN_STEP) {
-      newlyKnown.push_back(k->glyph); feedbackNote = "Known! " + k->glyph + " reached step 4.";
+      newlyKnown.push_back(k->glyph); feedbackNote = tr("Known! ") + k->glyph + tr(" reached step 4.");
       if (mode != Mode::Timed) celebrate(1800, false);
     }
     else if (k) {
       Time wait = prog.nextGainIn(q.key);
       int h = int((wait + 3599) / 3600);
-      feedbackNote = after > before ? "Step " + std::to_string(after) + " of 4"
-                   : after >= KNOWN_STEP ? "Known"
-                   : wait > 0 ? "Step " + std::to_string(after) + " of 4. Next step in " + std::to_string(h) + (h == 1 ? " hour" : " hours") + ": spacing makes it stick."
-                   : "Step " + std::to_string(after) + " of 4 (2 steps a sitting at most)";
+      feedbackNote = after > before ? tr("Step ") + std::to_string(after) + tr(" of 4")
+                   : after >= KNOWN_STEP ? tr("Known")
+                   : wait > 0 ? tr("Step ") + std::to_string(after) + tr(" of 4. Next step in ") + std::to_string(h) + (h == 1 ? tr(" hour") : tr(" hours")) + tr(": spacing makes it stick.")
+                   : tr("Step ") + std::to_string(after) + tr(" of 4 (2 steps a sitting at most)");
     }
-    else if (wordKnown) { feedbackNote = "Known word! " + word->kana + " = " + word->english; if (mode != Mode::Timed) celebrate(1800, false); }
+    else if (wordKnown) { feedbackNote = tr("Known word! ") + word->kana + " = " + word->english; if (mode != Mode::Timed) celebrate(1800, false); }
     else if (word && mode == Mode::Pack) feedbackNote = word->kana + " (" + word->romaji + ") = " + word->english;
   } else {
     if (k) { auto it = data.hints.find(k->glyph); feedbackNote = it != data.hints.end() ? it->second : ""; }
@@ -413,20 +413,20 @@ void App::check() {
   }
   if (q.type == QType::Write && q.writeLevel < WRITE_MEMORY) {
     int wa = prog.writeLevel(q.key);
-    if (ok) feedbackNote = wa > wlvBefore ? (wa == 1 ? "Guided practice. Next time: just the outline." : "Guided practice. Next time: from memory!")
-                                          : "Guided practice: steps count once you write it from memory.";
-    else feedbackNote += (feedbackNote.empty() ? "" : " ") + std::string("Guided practice, so no step lost.");
+    if (ok) feedbackNote = wa > wlvBefore ? (wa == 1 ? tr("Guided practice. Next time: just the outline.") : tr("Guided practice. Next time: from memory!"))
+                                          : tr("Guided practice: steps count once you write it from memory.");
+    else feedbackNote += (feedbackNote.empty() ? "" : " ") + std::string(tr("Guided practice, so no step lost."));
   }
   if (q.mixup) feedbackNote = q.note;
   else if (ok && (k || word) && mode == Mode::Review) {
     const Stat& st = prog.stats[q.key];
     if (st.srs > 0 && st.due > prog.now()) {
       int dd = int((st.due - prog.now() + 43200) / 86400);
-      feedbackNote = "Next review in " + std::to_string(dd) + (dd == 1 ? " day." : " days.");
+      feedbackNote = tr("Next review in ") + std::to_string(dd) + (dd == 1 ? tr(" day.") : tr(" days."));
     }
   }
   if (ok && answerStreak >= 3 && mode != Mode::Timed) {  // a run of right answers: Kitsu cheers (once she's hatched)
-    std::string run = std::to_string(answerStreak) + " in a row!" + (prog.petStage() > 0 ? " " + prog.pet.name + " is cheering." : "");
+    std::string run = std::to_string(answerStreak) + tr(" in a row!") + (prog.petStage() > 0 ? " " + prog.pet.name + tr(" is cheering.") : "");
     feedbackNote = feedbackNote.empty() ? run : run + " " + feedbackNote;
   }
   snd::play(wordKnown || (!newlyKnown.empty() && newlyKnown.back() == (k ? k->glyph : "") && ok) ? snd::Sfx::Known : ok ? snd::Sfx::Right : snd::Sfx::Wrong);
@@ -435,7 +435,7 @@ void App::check() {
     snd::play(snd::Sfx::Goal);
     if (mode != Mode::Timed) celebrate(2400, true);
     goalMet = true;
-    feedbackNote = "Daily goal reached! " + std::to_string(prog.streak) + "-day streak." + (feedbackNote.empty() ? "" : " " + feedbackNote);
+    feedbackNote = tr("Daily goal reached! ") + std::to_string(prog.streak) + tr("-day streak.") + (feedbackNote.empty() ? "" : " " + feedbackNote);
   }
   for (auto& u : prog.checkUnlocks(data)) pendingUnlocks.push_back(u);
   earned(prog.checkAchievements(data));
@@ -638,7 +638,7 @@ void App::press(int id) {
           if (part < writePartCount() - 1) { partStrokes.push_back(strokes); strokes.clear(); part++; }
           else { bool counts = true; size_t total = 0; correct = scoreWriting(data.kana[fwList[fwIdx]].glyph, &counts, &total); checked = true;
                  snd::play(correct ? snd::Sfx::Right : snd::Sfx::Wrong);
-                 feedbackNote = correct ? "" : counts ? "Right number of strokes; check the red ones." : std::to_string(total) + " strokes drawn."; }
+                 feedbackNote = correct ? "" : counts ? tr("Right number of strokes; check the red ones.") : std::to_string(total) + tr(" strokes drawn."); }
         }
       } else if (id == B_FW_NEXT && n) { fwIdx = (fwIdx + 1) % n; reset(); if (fwGuide == 0) playStrokes(); }
       else if (id == B_FW_PREV && n) { fwIdx = (fwIdx + n - 1) % n; reset(); if (fwGuide == 0) playStrokes(); }
@@ -1083,7 +1083,7 @@ bool App::menuScreen() const {
   return screen != Screen::Drill && screen != Screen::Lesson && screen != Screen::FreeWrite && !paused;
 }
 
-static std::string stageLabel(int st) { return st == STAGE_COUNT - 1 ? "Extras" : "Stage " + std::to_string(st + 1); }
+static std::string stageLabel(int st) { return st == STAGE_COUNT - 1 ? tr("Extras") : tr("Stage ") + std::to_string(st + 1); }
 
 void App::header(const std::string& title, const std::string& right, bool coloured, int indent) {
   Col bar = coloured ? ACCENT : PANEL, ink = coloured ? ON_ACCENT : FG, soft = coloured ? ON_ACCENT : DIM;
@@ -1117,8 +1117,8 @@ int App::chips(const std::vector<std::pair<std::string, std::string>>& items) {
     // every hint can be tapped with the stylus and does what its button does (user asked 2026-11-17); the d-pad "+"
     // and F+START Quit (too easy to hit by accident) stay hints only. L/R: left half = L, right half = R.
     SDL_Rect hit{x - 4, 432, w + 8, 46};
-    if (label == "Awards" && screen == Screen::Stats) { addBtn(hit, B_AWARDS, ""); lastBtn().hidden = true; }
-    else if (label == "Your fox" && screen == Screen::Stats) { addBtn(hit, B_PET, ""); lastBtn().hidden = true; }
+    if (label == tr("Awards") && screen == Screen::Stats) { addBtn(hit, B_AWARDS, ""); lastBtn().hidden = true; }
+    else if (label == tr("Your fox") && screen == Screen::Stats) { addBtn(hit, B_PET, ""); lastBtn().hidden = true; }
     else if (k == "F") { if (!paused) { addBtn(hit, B_PAUSE, ""); lastBtn().hidden = true; } }
     else if (k == "L/R") {
       addBtn(SDL_Rect{hit.x, hit.y, hit.w / 2, hit.h}, B_CHIP0 + 5, ""); lastBtn().hidden = true;
@@ -1338,14 +1338,14 @@ std::vector<App::HomeItem> App::homeItems() const {
   int packsReady = 0; for (int i = 0; i < int(data.packs.size()); i++) if (int(readyWords(data, prog, i).size()) >= PACK_MIN) packsReady++;
   int curSt = prog.currentStage(sc);
   return {  // modes are solid colour tiles; places (stages, chart, settings) are white with a coloured icon
-    {B_MODE0, "Review", "review", due ? std::to_string(due) + " due" : "none due", MC_BLUE, modeAvailable(Mode::Review), true},
-    {B_MODE0 + 1, "Mix-ups", "mixups", mixN ? std::to_string(mixN) + (mixN == 1 ? " set" : " sets") : "none yet", MC_PURPLE, modeAvailable(Mode::Mixup), true},
-    {B_MODE0 + 4, "Words", "words", packsReady ? std::to_string(packsReady) + (packsReady == 1 ? " pack" : " packs") : "soon", MC_GREEN, !data.packs.empty(), true},
-    {B_MODE0 + 2, "Timed", "timed", best ? "best " + std::to_string(best) : "60 seconds", MC_RED, true, true},
-    {B_MODE0 + 3, "Stats", "stats", streak ? std::to_string(streak) + "-day streak" : "your progress", MC_TEAL, true, true},
-    {B_CART0 + 1, "Stages", "map", std::to_string(curSt) + " of " + std::to_string(STAGE_COUNT), MC_ORANGE, true, false},
-    {B_CART0 + 2, "Kana chart", "grid", std::to_string(prog.knownCount(data, sc)) + " known", MC_BLUE, true, false},
-    {B_CART0 + 3, "Settings", "gear", "theme, sound", MC_TEAL, true, false},
+    {B_MODE0, tr("Review"), "review", due ? std::to_string(due) + tr(" due") : tr("none due"), MC_BLUE, modeAvailable(Mode::Review), true},
+    {B_MODE0 + 1, tr("Mix-ups"), "mixups", mixN ? std::to_string(mixN) + (mixN == 1 ? tr(" set") : tr(" sets")) : tr("none yet"), MC_PURPLE, modeAvailable(Mode::Mixup), true},
+    {B_MODE0 + 4, tr("Words"), "words", packsReady ? std::to_string(packsReady) + (packsReady == 1 ? tr(" pack") : tr(" packs")) : tr("soon"), MC_GREEN, !data.packs.empty(), true},
+    {B_MODE0 + 2, tr("Timed"), "timed", best ? tr("best ") + std::to_string(best) : tr("60 seconds"), MC_RED, true, true},
+    {B_MODE0 + 3, tr("Stats"), "stats", streak ? std::to_string(streak) + tr("-day streak") : tr("your progress"), MC_TEAL, true, true},
+    {B_CART0 + 1, tr("Stages"), "map", std::to_string(curSt) + tr(" of ") + std::to_string(STAGE_COUNT), MC_ORANGE, true, false},
+    {B_CART0 + 2, tr("Kana chart"), "grid", std::to_string(prog.knownCount(data, sc)) + tr(" known"), MC_BLUE, true, false},
+    {B_CART0 + 3, tr("Settings"), "gear", tr("theme, sound"), MC_TEAL, true, false},
   };
 }
 std::vector<int> App::homeFocus() const {
@@ -1366,11 +1366,13 @@ void App::drawHome() {
   int curSt = prog.currentStage(sc); const Stage& st = stages[curSt];
   std::time_t tnow = std::time_t(prog.now()); std::tm lt{}; localtime_r(&tnow, &lt);
   { // a greeting in Japanese and English by time of day, with a little hinomaru beside it
-    std::string g = lt.tm_hour >= 5 && lt.tm_hour < 11 ? "おはよう · Good morning" : lt.tm_hour >= 11 && lt.tm_hour < 18 ? "こんにちは · Hello"
-                  : "こんばんは · Good evening";
-    static const char* WD[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
-    static const char* MO[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
-    char when[40]; snprintf(when, sizeof when, "%s %d %s · %02d:%02d", WD[lt.tm_wday], lt.tm_mday, MO[lt.tm_mon], lt.tm_hour, lt.tm_min);
+    std::string g = lt.tm_hour >= 5 && lt.tm_hour < 11 ? tr("おはよう · Good morning") : lt.tm_hour >= 11 && lt.tm_hour < 18 ? tr("こんにちは · Hello")
+                  : tr("こんばんは · Good evening");
+    static const char* WD[7] = {tr("Sun"), tr("Mon"), tr("Tue"), tr("Wed"), tr("Thu"), tr("Fri"), tr("Sat")};
+    static const char* MO[12] = {tr("Jan"), tr("Feb"), tr("Mar"), tr("Apr"), tr("May"), tr("Jun"), tr("Jul"), tr("Aug"), tr("Sep"), tr("Oct"), tr("Nov"), tr("Dec")};
+    char when[64];
+    if (chinese()) snprintf(when, sizeof when, "%s%d日 %s · %02d:%02d", MO[lt.tm_mon], lt.tm_mday, WD[lt.tm_wday], lt.tm_hour, lt.tm_min);
+    else snprintf(when, sizeof when, "%s %d %s · %02d:%02d", WD[lt.tm_wday], lt.tm_mday, MO[lt.tm_mon], lt.tm_hour, lt.tm_min);
     header(g, when, false, 46);
     SDL_Rect fl{20, 13, 36, 24};
     boxRound(top, fl, 3, hex(0xFFFFFF), mix(BG, FG, 0.35f), 1);
@@ -1379,8 +1381,8 @@ void App::drawHome() {
   // ---- stage card
   SDL_Rect sc1{22, 64, 392, 232}; card(top, sc1, 20);
   int known = prog.stageKnown(data, sc, curSt), n = int(st.kana.size());
-  drawText(top, "れんしゅう · STAGE " + std::to_string(curSt + 1) + " OF " + std::to_string(STAGE_COUNT), SDL_Rect{42, 76, 260, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
-  drawText(top, std::to_string(known) + " / " + std::to_string(n) + " known", SDL_Rect{294, 76, 104, 22}, DIM, F_MICRO, A_RIGHT);
+  drawText(top, tr("れんしゅう · STAGE ") + std::to_string(curSt + 1) + tr(" OF ") + std::to_string(STAGE_COUNT), SDL_Rect{42, 76, 260, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
+  drawText(top, std::to_string(known) + " / " + std::to_string(n) + tr(" known"), SDL_Rect{294, 76, 104, 22}, DIM, F_MICRO, A_RIGHT);
   drawText(top, st.name, SDL_Rect{42, 100, 352, 40}, FG, F_SMALL, A_LEFT);
   const int cs = 50, maxChips = 6;  // 6 chips fill the card; with more kana, 5 chips + a "+N" chip
   int show = n > maxChips ? maxChips - 1 : n;
@@ -1397,32 +1399,32 @@ void App::drawHome() {
     drawText(top, "+" + std::to_string(n - show), r, DIM, F_TINY);
   }
   std::string msg;
-  if (prog.lessonPending(sc)) msg = "New lesson ready: " + stages[std::min(prog.lessons[scI], STAGE_COUNT - 1)].name + ". Press START.";
-  else if (known == n && curSt == STAGE_COUNT - 1) msg = "Every stage is unlocked and known. Keep reviewing!";
+  if (prog.lessonPending(sc)) msg = tr("New lesson ready: ") + stages[std::min(prog.lessons[scI], STAGE_COUNT - 1)].name + tr(". Press START.");
+  else if (known == n && curSt == STAGE_COUNT - 1) msg = tr("Every stage is unlocked and known. Keep reviewing!");
   else {
     std::vector<std::string> left;
     for (int ki : st.kana) if (prog.step(Progress::keyKana(data.kana[ki])) < KNOWN_STEP && left.size() < 4) left.push_back(data.kana[ki].glyph);
-    std::string next = curSt + 1 < STAGE_COUNT ? "the " + stages[curSt + 1].name : "the last stage";
-    if (sc == Script::Hiragana && curSt == KATAKANA_AFTER - 1) next = "katakana";
-    msg = curSt == STAGE_COUNT - 1 ? "Last stage! Get " + join(left, " ") + " to step 4." : "Get " + join(left, " ") + " to step 4 to unlock " + next + ".";
+    std::string next = curSt + 1 < STAGE_COUNT ? tr("the ") + stages[curSt + 1].name : tr("the last stage");
+    if (sc == Script::Hiragana && curSt == KATAKANA_AFTER - 1) next = tr("katakana");
+    msg = curSt == STAGE_COUNT - 1 ? tr("Last stage! Get ") + join(left, " ") + tr(" to step 4.") : tr("Get ") + join(left, " ") + tr(" to step 4 to unlock ") + next + ".";
   }
   // what START does next, in numbers: the lesson, the paused session, or a practice session (new kana from this stage)
   std::string plan;
   const int qs = prog.settings.sessionLen, mins = std::max(1, (qs * 15 + 59) / 60);  // ~15 s a question
-  if (sessionHeld()) plan = "NEXT · " + std::to_string(std::max(0, held.sessionLen - held.index)) + " questions left in your session";
+  if (sessionHeld()) plan = tr("NEXT · ") + std::to_string(std::max(0, held.sessionLen - held.index)) + tr(" questions left in your session");
   else if (prog.lessonPending(sc)) {
     const Stage& ls = stages[std::min(prog.lessons[scI], STAGE_COUNT - 1)];
-    plan = "NEXT · lesson: " + std::to_string(ls.kana.size()) + " new kana, then " + std::to_string(qs) + " questions";
+    plan = tr("NEXT · lesson: ") + std::to_string(ls.kana.size()) + tr(" new kana, then ") + std::to_string(qs) + tr(" questions");
   } else {
     int fresh = 0, learning = 0;
     for (int ki : st.kana) {
       auto it = prog.stats.find(Progress::keyKana(data.kana[ki]));
       if (it == prog.stats.end() || it->second.seen == 0) fresh++; else if (it->second.step < KNOWN_STEP) learning++;
     }
-    plan = "NEXT · " + std::to_string(qs) + " questions";
-    if (fresh) plan += " · " + std::to_string(fresh) + " new";
-    if (learning) plan += " · " + std::to_string(learning) + " learning";
-    plan += " · ~" + std::to_string(mins) + " min";
+    plan = tr("NEXT · ") + std::to_string(qs) + tr(" questions");
+    if (fresh) plan += " · " + std::to_string(fresh) + tr(" new");
+    if (learning) plan += " · " + std::to_string(learning) + tr(" learning");
+    plan += " · ~" + std::to_string(mins) + tr(" min");
   }
   drawText(top, plan, SDL_Rect{42, 206, 352, 24}, ACCENT_TXT, F_MICRO, A_LEFT);
   drawWrapped(top, msg, SDL_Rect{42, 234, 352, 56}, DIM, wrappedHeight(top, msg, 352, F_TINY) <= 56 ? F_TINY : F_MICRO);
@@ -1433,8 +1435,8 @@ void App::drawHome() {
     drawRing(top, cx, cy, 56, 14, float(todayN) / std::max(1, goal), met ? GOOD : ACCENT, TRACK);
     if (met) lineIcon(top, "check", SDL_Rect{cx - 22, cy - 22, 44, 44}, GOOD, 3.4f);
     else drawText(top, std::to_string(todayN) + "/" + std::to_string(goal), SDL_Rect{cx - 46, cy - 22, 92, 44}, FG, F_SMALL);
-    drawText(top, "Today's goal", SDL_Rect{r.x, r.y + 160, r.w, 28}, FG, F_TINY);
-    drawText(top, met ? std::to_string(todayN) + " answers · met!" : std::to_string(goal - todayN) + " to go", SDL_Rect{r.x, r.y + 190, r.w, 24}, met ? GOOD : DIM, F_MICRO); }
+    drawText(top, tr("Today's goal"), SDL_Rect{r.x, r.y + 160, r.w, 28}, FG, F_TINY);
+    drawText(top, met ? std::to_string(todayN) + tr(" answers · met!") : std::to_string(goal - todayN) + tr(" to go"), SDL_Rect{r.x, r.y + 190, r.w, 24}, met ? GOOD : DIM, F_MICRO); }
   // ---- streak strip: this week, Monday to Sunday
   { SDL_Rect r{22, 310, 596, 100}; card(top, r, 20);
     int streak = prog.currentStreak();
@@ -1451,19 +1453,19 @@ void App::drawHome() {
     const std::string& nm = prog.pet.name;
     std::string title, sub; Col subCol = DIM;
     int left = std::max(0, prog.settings.dailyGoal - (prog.today == dayNumber(prog.now()) ? prog.todayCount : 0));
-    if (st == 0) { title = "An egg!"; sub = "Hatches at today's goal"; subCol = ACCENT_TXT; }
+    if (st == 0) { title = tr("An egg!"); sub = tr("Hatches at today's goal"); subCol = ACCENT_TXT; }
     else if (!lit) {
       int lastDay = 0, today = dayNumber(prog.now());  // last day with any answers (history keeps 90 days)
       for (const auto& [d, x] : prog.days) if (x.answers > 0 && d <= today) lastDay = std::max(lastDay, d);
       bool away = lastDay > 0 && lastDay != today && dayDiff(lastDay, today) >= 2;
-      title = away ? nm + " missed you!" : nm + " is asleep"; sub = std::to_string(left) + (left == 1 ? " more answer" : " more answers") + " to wake her"; subCol = ACCENT_TXT; }
-    else { title = nm + " · " + std::to_string(PET_TAILS[st]) + (st == 1 ? " tail" : " tails"); sub = std::to_string(streak) + "-day streak · best " + std::to_string(std::max(streak, prog.bestStreak)); }
+      title = away ? nm + tr(" missed you!") : nm + tr(" is asleep"); sub = std::to_string(left) + (left == 1 ? tr(" more answer") : tr(" more answers")) + tr(" to wake her"); subCol = ACCENT_TXT; }
+    else { title = nm + " · " + std::to_string(PET_TAILS[st]) + (st == 1 ? tr(" tail") : tr(" tails")); sub = std::to_string(streak) + tr("-day streak · best ") + std::to_string(std::max(streak, prog.bestStreak)); }
     // text column stops before the weekday strip (its labels start at r.x + 280); a long line wraps to two
     const int TW = 172, subH = std::min(wrappedHeight(top, sub, TW, F_MICRO), 48), ty = r.y + (r.h - 34 - subH) / 2;
     setBold(true); drawText(top, title, SDL_Rect{r.x + 100, ty, TW, 34}, FG, F_TINY, A_LEFT); setBold(false);
     drawWrapped(top, sub, SDL_Rect{r.x + 100, ty + 34, TW, subH}, subCol, F_MICRO);
     static const char* KJ[7] = {"月", "火", "水", "木", "金", "土", "日"};
-    static const char* EN[7] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
+    static const char* EN[7] = {tr("Mon"), tr("Tue"), tr("Wed"), tr("Thu"), tr("Fri"), tr("Sat"), tr("Sun")};
     int todayIdx = (lt.tm_wday + 6) % 7;
     for (int i = 0; i < 7; i++) {
       int dayOff = i - todayIdx; int d = dayNumber(prog.now() + Time(dayOff) * 86400);
@@ -1486,7 +1488,7 @@ void App::drawHome() {
       bar(top, SDL_Rect{x, 452, 290, 12}, float(k) / total);
     } else {
       lineIcon(top, "lock", SDL_Rect{x + 250, 425, 18, 18}, DIM, 2.4f);
-      drawText(top, "Locked", SDL_Rect{x + 190, 424, 56, 24}, DIM, F_MICRO, A_RIGHT);
+      drawText(top, tr("Locked"), SDL_Rect{x + 190, 424, 56, 24}, DIM, F_MICRO, A_RIGHT);
       fillRound(top, SDL_Rect{x, 452, 290, 12}, 6, TRACK);
     }
   }
@@ -1496,8 +1498,8 @@ void App::drawHome() {
   bool lesson = prog.lessonPending(sc);
   setAccent(MC_ORANGE);
   if (sessionHeld())
-    addBtn(SDL_Rect{16, 16, 452, 84}, B_HOME_GO, "Continue · " + std::to_string(held.index + 1 > held.sessionLen ? held.sessionLen : held.index + 1) + " of " + std::to_string(held.sessionLen), F_SMALL);
-  else addBtn(SDL_Rect{16, 16, 452, 84}, B_HOME_GO, lesson ? "Lesson: " + stages[std::min(prog.lessons[scI], STAGE_COUNT - 1)].name : "Practise " + (curSt == STAGE_COUNT - 1 ? std::string("Extras") : "stage " + std::to_string(curSt + 1)), F_SMALL);
+    addBtn(SDL_Rect{16, 16, 452, 84}, B_HOME_GO, tr("Continue · ") + std::to_string(held.index + 1 > held.sessionLen ? held.sessionLen : held.index + 1) + tr(" of ") + std::to_string(held.sessionLen), F_SMALL);
+  else addBtn(SDL_Rect{16, 16, 452, 84}, B_HOME_GO, lesson ? tr("Lesson: ") + stages[std::min(prog.lessons[scI], STAGE_COUNT - 1)].name : tr("Practise ") + (curSt == STAGE_COUNT - 1 ? std::string(tr("Extras")) : tr("stage ") + std::to_string(curSt + 1)), F_SMALL);
   accent(lastBtn()); lastBtn().radius = 30;
   if (homeSel == 0) { lastBtn().line = ACC_LINE; lastBtn().lineW = 4; }
   bool kOpen = prog.scriptUnlocked(Script::Katakana);
@@ -1524,9 +1526,9 @@ void App::drawHome() {
   setAccent(MC_ORANGE);
   if (quitConfirm) return;  // the dialog draws its own hints over this
   // no "+ Move" chip: it made room for Quit, and setup now teaches the d-pad
-  int chipsEnd = chips({{"A", "Open"}, {"START", sessionHeld() ? "Continue" : lesson ? "Lesson" : "Practise"}, {"Y", "Script"}});
+  int chipsEnd = chips({{"A", tr("Open")}, {"START", sessionHeld() ? tr("Continue") : lesson ? tr("Lesson") : tr("Practise")}, {"Y", tr("Script")}});
   { // Quit: looks like the old "F+START Quit" hint, but it's a real button (tap or d-pad) that asks first
-    const std::string label = "Quit";
+    const std::string label = tr("Quit");
     std::string key = "F+START";
     int kw = textWidth(bot, F_MICRO, key) + 14, w = 4 + kw + 8 + textWidth(bot, F_MICRO, label) + 14, x = LW - 12 - w;
     if (x < chipsEnd + 6) {  // no room for the shortcut badge: a plain Quit pill (the dialog still mentions F+START)
@@ -1552,28 +1554,28 @@ void App::drawQuitConfirm() {  // over Home: dim both screens, a question on top
     SDL_SetRenderDrawBlendMode(w->r, SDL_BLENDMODE_NONE);
   }
   SDL_Rect c{70, 110, 500, 250}; card(top, c, 30);
-  setBold(true); drawText(top, "Quit Banana Kana?", SDL_Rect{c.x, c.y + 30, c.w, 56}, FG, F_MID); setBold(false);
+  setBold(true); drawText(top, tr("Quit Banana Kana?"), SDL_Rect{c.x, c.y + 30, c.w, 56}, FG, F_MID); setBold(false);
   std::string body = sessionHeld()
-      ? "Your progress is saved. The paused session (" + std::to_string(std::max(0, held.sessionLen - held.index)) + " questions left) won't be kept."
-      : "Your progress is saved after every answer.";
+      ? tr("Your progress is saved. The paused session (") + std::to_string(std::max(0, held.sessionLen - held.index)) + tr(" questions left) won't be kept.")
+      : tr("Your progress is saved after every answer.");
   drawWrapped(top, body, SDL_Rect{c.x + 40, c.y + 104, c.w - 80, 80}, DIM, F_TINY, A_CENTER);
-  drawText(top, "F + START quits straight away from any menu", SDL_Rect{c.x, c.y + 196, c.w, 30}, DIM, F_MICRO);
+  drawText(top, tr("F + START quits straight away from any menu"), SDL_Rect{c.x, c.y + 196, c.w, 30}, DIM, F_MICRO);
   SDL_Rect p{70, 110, 500, 230}; card(bot, p, 30);
-  drawText(bot, "Back to BananaOS?", SDL_Rect{p.x, p.y + 24, p.w, 50}, FG, F_SMALL);
-  addBtn(SDL_Rect{p.x + 24, p.y + 100, 214, 96}, B_BACK, "Cancel", F_SMALL); lastBtn().radius = 30;
+  drawText(bot, tr("Back to BananaOS?"), SDL_Rect{p.x, p.y + 24, p.w, 50}, FG, F_SMALL);
+  addBtn(SDL_Rect{p.x + 24, p.y + 100, 214, 96}, B_BACK, tr("Cancel"), F_SMALL); lastBtn().radius = 30;
   if (quitSel == 0) accent(lastBtn());
-  addBtn(SDL_Rect{p.x + 262, p.y + 100, 214, 96}, B_QUIT, "Quit", F_SMALL); lastBtn().radius = 30;
+  addBtn(SDL_Rect{p.x + 262, p.y + 100, 214, 96}, B_QUIT, tr("Quit"), F_SMALL); lastBtn().radius = 30;
   if (quitSel == 1) accent(lastBtn());
-  chips({{"+", "Move"}, {"A", "Choose"}, {"B", "Cancel"}});
+  chips({{"+", tr("Move")}, {"A", tr("Choose")}, {"B", tr("Cancel")}});
 }
 
 void App::drawStages() {
   int scI = si(mapScript); const auto& stages = data.stages[scI];
   int curSt = prog.currentStage(mapScript);
   const Stage& st = stages[mapSel];
-  header("ステージ · Stages", scriptName(mapScript));
-  std::string status = mapSel < curSt ? "Passed" : mapSel == curSt ? "In progress" : "Locked";
-  drawText(top, "STAGE " + std::to_string(mapSel + 1), SDL_Rect{24, 60, 200, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
+  header(tr("ステージ · Stages"), scriptName(mapScript));
+  std::string status = mapSel < curSt ? tr("Passed") : mapSel == curSt ? tr("In progress") : tr("Locked");
+  drawText(top, tr("STAGE ") + std::to_string(mapSel + 1), SDL_Rect{24, 60, 200, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
   drawText(top, st.name, SDL_Rect{24, 82, 420, 44}, mapSel > curSt ? DIM : FG, F_SMALL, A_LEFT);
   drawText(top, status, SDL_Rect{424, 82, 192, 44}, DIM, F_TINY, A_RIGHT);
   int n = int(st.kana.size());
@@ -1597,12 +1599,11 @@ void App::drawStages() {
       drawText(top, data.kana[ki].romaji, SDL_Rect{r.x, r.y + 44, r.w, 18}, ks == KanaState::Known ? ON_ACCENT : DIM, F_MICRO);
     }
   }
-  drawWrapped(top, "Each kana needs 4 steps. A right answer adds a step (2 a sitting, then a 4-hour break), a miss takes one away. "
-                   "Passed stages come back as review.", SDL_Rect{24, 296, 592, 70}, DIM, F_MICRO);
+  drawWrapped(top, std::string(tr("Each kana needs 4 steps. A right answer adds a step (2 a sitting, then a 4-hour break), a miss takes one away. ")) + tr("Passed stages come back as review."), SDL_Rect{24, 296, 592, 70}, DIM, F_MICRO);
   std::string next = curSt + 1 < STAGE_COUNT ? stages[curSt + 1].name : "-";
-  statBox(top, SDL_Rect{24, 372, 188, 92}, "PASSED", std::to_string(curSt) + " of " + std::to_string(STAGE_COUNT));
-  statBox(top, SDL_Rect{226, 372, 188, 92}, "NEXT UNLOCK", next);
-  statBox(top, SDL_Rect{428, 372, 188, 92}, "KATAKANA", prog.scriptUnlocked(Script::Katakana) ? "Unlocked" : "After stage 10", F_TINY);
+  statBox(top, SDL_Rect{24, 372, 188, 92}, tr("PASSED"), std::to_string(curSt) + tr(" of ") + std::to_string(STAGE_COUNT));
+  statBox(top, SDL_Rect{226, 372, 188, 92}, tr("NEXT UNLOCK"), next);
+  statBox(top, SDL_Rect{428, 372, 188, 92}, tr("KATAKANA"), prog.scriptUnlocked(Script::Katakana) ? tr("Unlocked") : tr("After stage 10"), F_TINY);
 
   for (int s = 0; s < 2; s++) {
     Script ss = s ? Script::Katakana : Script::Hiragana;
@@ -1610,7 +1611,7 @@ void App::drawStages() {
     if (ss == mapScript) accent(lastBtn());
     if (!prog.scriptUnlocked(ss)) lastBtn().icon = 1;
   }
-  drawText(bot, "Basic 1-10 · Voiced 11-12 · Combos 13-14 · Extras 15", SDL_Rect{318, 10, 306, 46}, DIM, F_MICRO, A_RIGHT);
+  drawText(bot, tr("Basic 1-10 · Voiced 11-12 · Combos 13-14 · Extras 15"), SDL_Rect{318, 10, 306, 46}, DIM, F_MICRO, A_RIGHT);
   for (int i = 0; i < STAGE_COUNT; i++) {
     SDL_Rect r{16 + (i % 8) * 76, 70 + (i / 8) * 106, 70, 100};
     std::string first = data.kana[stages[i].kana[0]].glyph;
@@ -1621,20 +1622,20 @@ void App::drawStages() {
     if (i == mapSel) { b.line = ACC_LINE; b.lineW = 4; }
   }
   std::string action; bool en = true;
-  if (mapSel == curSt) action = prog.lessonPending(mapScript) ? "Start lesson" : "Continue stage " + std::to_string(curSt + 1);
-  else if (mapSel < curSt) action = "Replay lesson";
-  else { action = "Locked"; en = false; }
+  if (mapSel == curSt) action = prog.lessonPending(mapScript) ? tr("Start lesson") : tr("Continue stage ") + std::to_string(curSt + 1);
+  else if (mapSel < curSt) action = tr("Replay lesson");
+  else { action = tr("Locked"); en = false; }
   addBtn(SDL_Rect{16, 292, 608, 66}, B_STAGE_ACTION, action, F_SMALL, en);
   if (en && mapSel == curSt) accent(lastBtn());
-  chips({{"+", "Move"}, {"A", "Open"}, {"L/R", "Script"}, {"B", "Back"}});
+  chips({{"+", tr("Move")}, {"A", tr("Open")}, {"L/R", tr("Script")}, {"B", tr("Back")}});
 }
 
 void App::drawLesson() {
   const Stage& st = data.stages[si(lessonScript)][lessonStage];
   int n = int(st.kana.size()), ki = currentLessonKana(); const Kana& k = data.kana[ki];
   const Glyph* g = activeGlyph();
-  header("あたらしい · New kana", stageLabel(lessonStage) + (lessonReplay ? " · replay" : ""));
-  drawText(top, "NEW KANA " + std::to_string(lessonIdx + 1) + " OF " + std::to_string(n), SDL_Rect{24, 54, 300, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
+  header(tr("あたらしい · New kana"), stageLabel(lessonStage) + (lessonReplay ? tr(" · replay") : ""));
+  drawText(top, tr("NEW KANA ") + std::to_string(lessonIdx + 1) + tr(" OF ") + std::to_string(n), SDL_Rect{24, 54, 300, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
   int pw = std::min(26, 280 / n);
   for (int i = 0; i < n; i++) fillRound(top, SDL_Rect{616 - n * (pw + 4) + 4 + i * (pw + 4), 61, pw, 8}, 3, i <= lessonIdx ? ACCENT : TRACK);
   SDL_Rect card{24, 84, 200, 200}; fillRound(top, card, 16, PANEL);
@@ -1644,7 +1645,7 @@ void App::drawLesson() {
   if (it != data.hints.end()) drawWrapped(top, it->second, SDL_Rect{244, 180, 372, 104}, DIM, F_TINY);
   if (g) {
     int m = int(g->strokes.size());
-    drawText(top, "STROKE ORDER · " + std::to_string(m) + (m == 1 ? " STROKE" : " STROKES"), SDL_Rect{24, 296, 400, 22}, DIM, F_MICRO, A_LEFT);
+    drawText(top, tr("STROKE ORDER · ") + std::to_string(m) + (m == 1 ? tr(" STROKE") : tr(" STROKES")), SDL_Rect{24, 296, 400, 22}, DIM, F_MICRO, A_LEFT);
     int fs = std::min(110, (592 - (m - 1) * 10) / m);
     for (int i = 0; i < m; i++) {
       SDL_Rect f{24 + i * (fs + 10), 326, fs, fs};
@@ -1656,23 +1657,23 @@ void App::drawLesson() {
     }
   } else {
     auto parts = utf8Codepoints(k.glyph);
-    drawText(top, "MADE OF", SDL_Rect{24, 296, 300, 22}, DIM, F_MICRO, A_LEFT);
+    drawText(top, tr("MADE OF"), SDL_Rect{24, 296, 300, 22}, DIM, F_MICRO, A_LEFT);
     std::string a = k.glyph.substr(0, 3), b = k.glyph.substr(3);
     fillRound(top, SDL_Rect{24, 326, 130, 130}, 14, PANEL); drawText(top, a, SDL_Rect{24, 326, 130, 130}, FG, F_BIG);
     drawText(top, "+", SDL_Rect{154, 326, 50, 130}, DIM, F_MID);
     fillRound(top, SDL_Rect{204, 326, 130, 130}, 14, PANEL); drawText(top, b, SDL_Rect{204, 326, 130, 130}, FG, F_MID);
-    drawWrapped(top, "The small kana blends into the one before it: one beat, not two.", SDL_Rect{352, 336, 264, 110}, DIM, F_TINY);
+    drawWrapped(top, tr("The small kana blends into the one before it: one beat, not two."), SDL_Rect{352, 336, 264, 110}, DIM, F_TINY);
     (void)parts;
   }
   // bottom
-  drawText(bot, "Your turn", SDL_Rect{16, 14, 220, 36}, FG, F_SMALL, A_LEFT);
-  drawWrapped(bot, g ? "Trace it over the guide, following the numbers. No score yet, this is just practice."
-                     : "Say it out loud: " + k.glyph + " is \"" + k.romaji + "\". In writing drills you trace it in two parts, the small kana full size.",
+  drawText(bot, tr("Your turn"), SDL_Rect{16, 14, 220, 36}, FG, F_SMALL, A_LEFT);
+  drawWrapped(bot, g ? tr("Trace it over the guide, following the numbers. No score yet, this is just practice.")
+                     : tr("Say it out loud: ") + k.glyph + tr(" is \"") + k.romaji + tr("\". In writing drills you trace it in two parts, the small kana full size."),
               SDL_Rect{16, 56, 220, 120}, DIM, F_MICRO);
-  addBtn(SDL_Rect{16, 184, 106, 58}, B_LESSON_CLEAR, "Clear", F_TINY, g && !strokes.empty());
-  addBtn(SDL_Rect{130, 184, 106, 58}, B_SHOWME, "Show me", F_TINY, g != nullptr);
-  addBtn(SDL_Rect{16, 250, 220, 58}, B_LESSON_PREV, "Previous", F_TINY, lessonIdx > 0);
-  addBtn(SDL_Rect{16, 316, 220, 76}, B_LESSON_NEXT, lessonIdx < n - 1 ? "Next kana" : (lessonReplay ? "Done" : "Start practice"), F_TINY);
+  addBtn(SDL_Rect{16, 184, 106, 58}, B_LESSON_CLEAR, tr("Clear"), F_TINY, g && !strokes.empty());
+  addBtn(SDL_Rect{130, 184, 106, 58}, B_SHOWME, tr("Show me"), F_TINY, g != nullptr);
+  addBtn(SDL_Rect{16, 250, 220, 58}, B_LESSON_PREV, tr("Previous"), F_TINY, lessonIdx > 0);
+  addBtn(SDL_Rect{16, 316, 220, 76}, B_LESSON_NEXT, lessonIdx < n - 1 ? tr("Next kana") : (lessonReplay ? tr("Done") : tr("Start practice")), F_TINY);
   accent(lastBtn());
   if (g) drawCanvas(canvasRect(), g, 2, false);
   else {
@@ -1680,7 +1681,7 @@ void App::drawLesson() {
     drawText(bot, k.glyph, SDL_Rect{c.x, c.y + 40, c.w, 220}, FG, F_HUGE);
     drawText(bot, k.romaji, SDL_Rect{c.x, c.y + 270, c.w, 70}, ACCENT_TXT, F_MID);
   }
-  chips({{"A", lessonIdx < n - 1 ? "Next" : "Finish"}, {"L", "Previous"}, {"X", "Clear"}, {"START", "Show me"}, {"B", "Later"}});
+  chips({{"A", lessonIdx < n - 1 ? tr("Next") : tr("Finish")}, {"L", tr("Previous")}, {"X", tr("Clear")}, {"START", tr("Show me")}, {"B", tr("Later")}});
 }
 
 void App::drawUnlocked() {
@@ -1694,8 +1695,8 @@ void App::drawUnlocked() {
                            {560, 200, 10, 0}, {300, 30, 6, 1}, {470, 30, 8, 0}, {30, 250, 6, 1}, {600, 270, 6, 1}};
   for (auto& c : conf) fillRect(top, SDL_Rect{c[0], c[1], c[2], c[2]}, c[3] == 0 ? ACCENT : c[3] == 1 ? FG : GOOD);
   appTile(top, 270, 6, 96);
-  drawText(top, kat ? "KATAKANA UNLOCKED" : "STAGE " + std::to_string(stI + 1) + " UNLOCKED", SDL_Rect{20, 104, 600, 56}, ACCENT_TXT, F_MID);
-  drawText(top, "You know the whole " + pst.name + ". " + std::to_string(nst.kana.size()) + " new kana are ready.",
+  drawText(top, kat ? tr("KATAKANA UNLOCKED") : tr("STAGE ") + std::to_string(stI + 1) + tr(" UNLOCKED"), SDL_Rect{20, 104, 600, 56}, ACCENT_TXT, F_MID);
+  drawText(top, tr("You know the whole ") + pst.name + ". " + std::to_string(nst.kana.size()) + tr(" new kana are ready."),
            SDL_Rect{20, 164, 600, 34}, DIM, F_TINY);
   int n = int(nst.kana.size());
   if (n <= 6) {
@@ -1711,9 +1712,9 @@ void App::drawUnlocked() {
       drawText(top, data.kana[nst.kana[i]].glyph, SDL_Rect{r.x + 2, r.y, r.w - 4, r.h}, FG, F_TINY);
     }
   }
-  if (pendingUnlocks.size() > 1) drawText(top, "+" + std::to_string(pendingUnlocks.size() - 1) + " more unlocked", SDL_Rect{20, 420, 600, 30}, DIM, F_MICRO);
+  if (pendingUnlocks.size() > 1) drawText(top, "+" + std::to_string(pendingUnlocks.size() - 1) + tr(" more unlocked"), SDL_Rect{20, 420, 600, 30}, DIM, F_MICRO);
 
-  drawText(bot, "STAGE " + std::to_string(pI + 1) + " PASSED · " + scriptName(ps), SDL_Rect{16, 10, 608, 24}, DIM, F_MICRO, A_LEFT);
+  drawText(bot, tr("STAGE ") + std::to_string(pI + 1) + tr(" PASSED · ") + scriptName(ps), SDL_Rect{16, 10, 608, 24}, DIM, F_MICRO, A_LEFT);
   int pn = int(pst.kana.size());
   int cols = pn <= 6 ? pn : 9, w = (608 - (cols - 1) * 8) / cols, h = pn <= 6 ? 104 : 58;
   for (int i = 0; i < pn; i++) {
@@ -1722,12 +1723,12 @@ void App::drawUnlocked() {
     drawText(bot, data.kana[pst.kana[i]].glyph, SDL_Rect{r.x + 2, r.y + 2, r.w - 4, r.h - (pn <= 6 ? 30 : 4)}, ON_ACCENT, pn <= 6 ? F_MID : F_TINY);
     if (pn <= 6) drawText(bot, data.kana[pst.kana[i]].romaji, SDL_Rect{r.x, r.y + r.h - 30, r.w, 26}, ON_ACCENT, F_MICRO);
   }
-  statBox(bot, SDL_Rect{16, 246, 296, 84}, std::string(scriptName(s)) == "Hiragana" ? "HIRAGANA KNOWN" : "KATAKANA KNOWN",
+  statBox(bot, SDL_Rect{16, 246, 296, 84}, s == Script::Hiragana ? tr("HIRAGANA KNOWN") : tr("KATAKANA KNOWN"),
           std::to_string(prog.knownCount(data, s)) + " / " + std::to_string(data.scriptCount(s)));
-  statBox(bot, SDL_Rect{328, 246, 296, 84}, "STAGES", std::to_string(prog.unlocked[si(s)]) + " of " + std::to_string(STAGE_COUNT));
-  addBtn(SDL_Rect{16, 346, 180, 76}, B_LATER, "Later", F_SMALL);
-  addBtn(SDL_Rect{212, 346, 412, 76}, B_START_LESSON, "Start lesson", F_SMALL); accent(lastBtn());
-  chips({{"A", "Start lesson"}, {"B", "Later"}});
+  statBox(bot, SDL_Rect{328, 246, 296, 84}, tr("STAGES"), std::to_string(prog.unlocked[si(s)]) + tr(" of ") + std::to_string(STAGE_COUNT));
+  addBtn(SDL_Rect{16, 346, 180, 76}, B_LATER, tr("Later"), F_SMALL);
+  addBtn(SDL_Rect{212, 346, 412, 76}, B_START_LESSON, tr("Start lesson"), F_SMALL); accent(lastBtn());
+  chips({{"A", tr("Start lesson")}, {"B", tr("Later")}});
 }
 
 void App::drawDrill() {
@@ -1735,13 +1736,13 @@ void App::drawDrill() {
   const bool timed = mode == Mode::Timed;
   std::string fs; for (size_t i = 0; i < focusSet.size() && i < 3; i++) fs += (i ? " " : "") + data.kana[focusSet[i]].glyph;
   if (focusSet.size() > 3) fs += " +" + std::to_string(focusSet.size() - 3);
-  std::string where = mode == Mode::Focus ? "れんしゅう · " + fs : mode == Mode::Review ? "ふくしゅう · Review"
-                    : mode == Mode::Mixup ? "にている · Mix-ups" : mode == Mode::Pack && packIdx >= 0 ? "ことば · " + data.packs[packIdx].name
+  std::string where = mode == Mode::Focus ? "れんしゅう · " + fs : mode == Mode::Review ? tr("ふくしゅう · Review")
+                    : mode == Mode::Mixup ? tr("にている · Mix-ups") : mode == Mode::Pack && packIdx >= 0 ? "ことば · " + data.packs[packIdx].name
                     : "れんしゅう · " + stageLabel(prog.currentStage(prog.settings.script));
   if (timed) {
-    header("タイム · Timed challenge", "score " + std::to_string(score), true);
+    header(tr("タイム · Timed challenge"), tr("score ") + std::to_string(score), true);
     bar(top, SDL_Rect{24, 56, 592, 12}, float(timedLeft) / TIMED_MS);
-    drawText(top, std::to_string((timedLeft + 999) / 1000) + " s", SDL_Rect{24, 76, 160, 38}, timedLeft < 10000 ? BAD : ACCENT_TXT, F_SMALL, A_LEFT);
+    drawText(top, std::to_string((timedLeft + 999) / 1000) + tr(" s"), SDL_Rect{24, 76, 160, 38}, timedLeft < 10000 ? BAD : ACCENT_TXT, F_SMALL, A_LEFT);
     drawText(top, q.hint, SDL_Rect{184, 78, 432, 36}, DIM, F_TINY, A_RIGHT);
   } else {
     header(where, std::to_string(std::min(index + 1, sessionLen)) + " / " + std::to_string(sessionLen), true);
@@ -1754,20 +1755,20 @@ void App::drawDrill() {
     int w = std::min(560, textWidth(top, F_SMALL, q.meaning) + 60);
     SDL_Rect mr{(LW - w) / 2, 350, w, 52}; fillRound(top, mr, 26, PANEL); drawText(top, q.meaning, mr, ACCENT_TXT, F_SMALL);
     // bottom: the word built from kana you know
-    drawText(bot, "MADE OF KANA YOU KNOW", SDL_Rect{16, 14, 608, 24}, DIM, F_MICRO);
+    drawText(bot, tr("MADE OF KANA YOU KNOW"), SDL_Rect{16, 14, 608, 24}, DIM, F_MICRO);
     Script ws = isKataText(q.prompt) ? Script::Katakana : Script::Hiragana;
     auto parts = Data::partNames(q.prompt);
     int np = int(parts.size()), tw = std::min(110, (592 - (np - 1) * 10) / std::max(1, np)), x0 = (LW - (np * tw + (np - 1) * 10)) / 2;
     for (int i = 0; i < np; i++) {
       SDL_Rect r{x0 + i * (tw + 10), 46, tw, 150}; fillRound(bot, r, 14, PANEL);
       int ki = data.findKana(ws, parts[i]);
-      std::string rom = ki < 0 ? "" : parts[i] == "っ" || parts[i] == "ッ" ? "double" : parts[i] == "ー" ? "long" : data.kana[ki].romaji;
+      std::string rom = ki < 0 ? "" : parts[i] == "っ" || parts[i] == "ッ" ? tr("double") : parts[i] == "ー" ? tr("long") : data.kana[ki].romaji;
       drawText(bot, parts[i], SDL_Rect{r.x + 4, r.y + 10, r.w - 8, 90}, FG, F_MID);
       drawText(bot, rom, SDL_Rect{r.x + 4, r.y + 104, r.w - 8, 34}, ACCENT_TXT, F_TINY);
     }
-    drawWrapped(bot, "Have a good look: it comes back as a question in a moment.", SDL_Rect{16, 214, 608, 60}, DIM, F_TINY);
-    addBtn(SDL_Rect{16, 300, 608, 92}, B_CONTINUE, "Got it", F_MID); accent(lastBtn());
-    chips({{"A", "Got it"}, {"F", "Pause"}});
+    drawWrapped(bot, tr("Have a good look: it comes back as a question in a moment."), SDL_Rect{16, 214, 608, 60}, DIM, F_TINY);
+    addBtn(SDL_Rect{16, 300, 608, 92}, B_CONTINUE, tr("Got it"), F_MID); accent(lastBtn());
+    chips({{"A", tr("Got it")}, {"F", tr("Pause")}});
     return;
   }
   Col pc = checked ? (correct ? GOOD : BAD) : FG;
@@ -1789,10 +1790,10 @@ void App::drawDrill() {
     auto names = Data::partNames(q.answer);
     card(top, SDL_Rect{24, 100, 300, 250}, 26); card(top, SDL_Rect{336, 100, 280, 250}, 22);
     drawText(top, checked ? q.answer : q.prompt, SDL_Rect{30, 104, 288, 236}, pc, F_HUGE);
-    std::string what = q.writeLevel == 0 ? "GUIDED" : q.writeLevel == 1 ? "OUTLINE" : "FROM MEMORY";
-    drawText(top, np > 1 ? "PART " + std::to_string(part + 1) + " OF " + std::to_string(np) + " · " + names[std::min(part, np - 1)] + " · " + what
+    std::string what = q.writeLevel == 0 ? tr("GUIDED") : q.writeLevel == 1 ? tr("OUTLINE") : tr("FROM MEMORY");
+    drawText(top, np > 1 ? tr("PART ") + std::to_string(part + 1) + tr(" OF ") + std::to_string(np) + " · " + names[std::min(part, np - 1)] + " · " + what
                          : what, SDL_Rect{352, 116, 256, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
-    drawText(top, checked ? std::to_string(m) + " strokes" : "Stroke " + std::to_string(std::min(int(strokes.size()) + 1, m)) + " of " + std::to_string(m),
+    drawText(top, checked ? std::to_string(m) + tr(" strokes") : tr("Stroke ") + std::to_string(std::min(int(strokes.size()) + 1, m)) + tr(" of ") + std::to_string(m),
              SDL_Rect{352, 142, 256, 40}, FG, F_SMALL, A_LEFT);
     for (int i = 0; i < m; i++) {
       SDL_Rect r{352 + i * 30, 192, 22, 22};
@@ -1801,12 +1802,12 @@ void App::drawDrill() {
       else if (i == int(strokes.size())) boxRound(top, r, 4, BG, ACCENT, 3);
       else fillRound(top, r, 4, TRACK);
     }
-    std::string help = q.writeLevel == 0 ? "Trace over the grey guide, following the numbers. Steps count once you write it from memory."
-                     : showHint ? "Hint is on: the grey guide shows the shape and stroke order."
-                     : q.writeLevel == 1 ? "Just the outline now, no numbers. Press Y for the full guide." : "Press Y or tap Hint to show a guide.";
+    std::string help = q.writeLevel == 0 ? tr("Trace over the grey guide, following the numbers. Steps count once you write it from memory.")
+                     : showHint ? tr("Hint is on: the grey guide shows the shape and stroke order.")
+                     : q.writeLevel == 1 ? tr("Just the outline now, no numbers. Press Y for the full guide.") : tr("Press Y or tap Hint to show a guide.");
     if (np > 1 && !checked)
-      help = part == 0 ? "A combination: trace " + names[0] + " first, then the small " + names[1] + ". " + help
-                       : "Now the small " + names[1] + ", traced full size. B goes back to " + names[0] + ".";
+      help = part == 0 ? tr("A combination: trace ") + names[0] + tr(" first, then the small ") + names[1] + ". " + help
+                       : tr("Now the small ") + names[1] + tr(", traced full size. B goes back to ") + names[0] + ".";
     if (np > 1 && checked) {
       std::vector<std::string> rs;
       for (int i = 0; i < np && i < int(partOk.size()); i++) {
@@ -1814,7 +1815,7 @@ void App::drawDrill() {
                    partOk[i].size() == data.writeParts(q.answer)[i]->strokes.size();
         rs.push_back(names[i] + (pOK ? " ✓" : " ✗"));
       }
-      help = "Parts: " + join(rs, "  ");
+      help = tr("Parts: ") + join(rs, "  ");
     }
     drawWrapped(top, help, SDL_Rect{352, 226, 250, 120}, DIM, F_MICRO);
   } else {
@@ -1825,7 +1826,7 @@ void App::drawDrill() {
   if (timed && flash) {
     SDL_Rect f{24, 392, 592, 64}; boxRound(top, f, 24, flash == 1 ? GOOD_FILL : BAD_FILL, flash == 1 ? GOOD : BAD, 2);
     if (flash == 1) drawRing(top, 54, 424, 20, 6, 1.f, hex(0xE03131), hex(0xE03131)); else lineIcon(top, "cross", SDL_Rect{34, 404, 40, 40}, DIM, 3.f);
-    drawText(top, (flash == 1 ? "Right · " : "Missed · ") + flashText, SDL_Rect{84, 392, 516, 64}, FG, F_TINY, A_LEFT);
+    drawText(top, (flash == 1 ? tr("Right · ") : tr("Missed · ")) + flashText, SDL_Rect{84, 392, 516, 64}, FG, F_TINY, A_LEFT);
   }
   if (checked) {
     // the banner grows upwards to fit its note (long mix-up hints used to spill out of the bottom)
@@ -1837,7 +1838,7 @@ void App::drawDrill() {
     else if (correct) drawRing(top, 58, my, 26, 7, 1.f, hex(0xE03131), hex(0xE03131)); else lineIcon(top, "cross", SDL_Rect{32, my - 26, 52, 52}, DIM, 3.f);  // ○ / × like a Japanese test
     std::string ans = q.answer;
     if (k && (q.type == QType::Write || q.type == QType::RecallKana)) ans = k->glyph + " (" + k->romaji + ")";
-    drawText(top, correct ? "せいかい! Correct!" : "ざんねん · it's " + ans, SDL_Rect{96, f.y + 8, 504, 36}, FG, F_SMALL, A_LEFT);
+    drawText(top, correct ? tr("せいかい! Correct!") : tr("ざんねん · it's ") + ans, SDL_Rect{96, f.y + 8, 504, 36}, FG, F_SMALL, A_LEFT);
     if (!feedbackNote.empty()) drawWrapped(top, feedbackNote, SDL_Rect{96, f.y + 44, 500, noteH}, DIM, F_MICRO);
   }
 
@@ -1858,10 +1859,10 @@ void App::drawDrill() {
       else if (i == cursor) { b.line = ACC_LINE; b.lineW = 4; }  // d-pad cursor: the mode colour, like every other selection
       if (q.mixup && q.optionsAreKana) b.font = F_BIG;
     }
-    if (timed) { chips({{"A", "Answer"}, {"+", "Choose"}, {"F", "Pause"}}); return; }
-    if (checked) { addBtn(SDL_Rect{16, 340, 608, 76}, B_CONTINUE, "Continue", F_SMALL); accent(lastBtn()); }
-    else { addBtn(SDL_Rect{16, 340, 608, 76}, B_CHECK, "Check answer", F_SMALL, sel >= 0); if (sel >= 0) accent(lastBtn()); }
-    chips({{"A", "Choose"}, {"X", "Check"}, {"F", "Pause"}});
+    if (timed) { chips({{"A", tr("Answer")}, {"+", tr("Choose")}, {"F", tr("Pause")}}); return; }
+    if (checked) { addBtn(SDL_Rect{16, 340, 608, 76}, B_CONTINUE, tr("Continue"), F_SMALL); accent(lastBtn()); }
+    else { addBtn(SDL_Rect{16, 340, 608, 76}, B_CHECK, tr("Check answer"), F_SMALL, sel >= 0); if (sel >= 0) accent(lastBtn()); }
+    chips({{"A", tr("Choose")}, {"X", tr("Check")}, {"F", tr("Pause")}});
   } else if (q.type == QType::Type && q.kanaInput) {
     drawKanaKeyboard();
   } else if (q.type == QType::Type) {
@@ -1876,32 +1877,32 @@ void App::drawDrill() {
         lastBtn().radius = 12;
       }
     }
-    addBtn(SDL_Rect{12, AY, 190, 80}, B_BKSP, "Delete", F_TINY, !checked && !typed.empty());
-    if (checked) { addBtn(SDL_Rect{214, AY, 414, 80}, B_CONTINUE, "Continue", F_SMALL); accent(lastBtn()); }
-    else { addBtn(SDL_Rect{214, AY, 414, 80}, B_CHECK, "Check answer", F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn()); }
+    addBtn(SDL_Rect{12, AY, 190, 80}, B_BKSP, tr("Delete"), F_TINY, !checked && !typed.empty());
+    if (checked) { addBtn(SDL_Rect{214, AY, 414, 80}, B_CONTINUE, tr("Continue"), F_SMALL); accent(lastBtn()); }
+    else { addBtn(SDL_Rect{214, AY, 414, 80}, B_CHECK, tr("Check answer"), F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn()); }
     if (!checked) markKbCursor();
-    chips({{"A", "Type"}, {"X", "Check"}, {"B", "Delete"}, {"F", "Pause"}, {"+", "Move"}});
+    chips({{"A", tr("Type")}, {"X", tr("Check")}, {"B", tr("Delete")}, {"F", tr("Pause")}, {"+", tr("Move")}});
   } else {
-    addBtn(SDL_Rect{16, 16, 120, 74}, B_UNDO, part > 0 && strokes.empty() ? "Back" : "Undo", F_TINY, !checked && (!strokes.empty() || part > 0));
-    addBtn(SDL_Rect{16, 98, 120, 74}, B_CLEAR, "Clear", F_TINY, !checked && !strokes.empty());
+    addBtn(SDL_Rect{16, 16, 120, 74}, B_UNDO, part > 0 && strokes.empty() ? tr("Back") : tr("Undo"), F_TINY, !checked && (!strokes.empty() || part > 0));
+    addBtn(SDL_Rect{16, 98, 120, 74}, B_CLEAR, tr("Clear"), F_TINY, !checked && !strokes.empty());
     // a switch, not a greyed-out button: guided writes always show the guide (on, can't be turned off); later levels toggle a hint
-    addBtn(SDL_Rect{16, 180, 120, 74}, B_HINT, q.writeLevel == 0 ? "Guide" : "Hint", F_TINY, !checked);
+    addBtn(SDL_Rect{16, 180, 120, 74}, B_HINT, q.writeLevel == 0 ? tr("Guide") : tr("Hint"), F_TINY, !checked);
     lastBtn().icon = q.writeLevel == 0 || showHint ? 4 : 3;
-    addBtn(SDL_Rect{16, 262, 120, 74}, B_SHOWME, "Show me", F_TINY, !checked);
-    if (checked) { addBtn(SDL_Rect{16, 344, 120, 74}, B_CONTINUE, "Next", F_TINY); accent(lastBtn()); }
-    else { addBtn(SDL_Rect{16, 344, 120, 74}, B_CHECK, "Check", F_TINY, !strokes.empty()); if (!strokes.empty()) accent(lastBtn()); }
+    addBtn(SDL_Rect{16, 262, 120, 74}, B_SHOWME, tr("Show me"), F_TINY, !checked);
+    if (checked) { addBtn(SDL_Rect{16, 344, 120, 74}, B_CONTINUE, tr("Next"), F_TINY); accent(lastBtn()); }
+    else { addBtn(SDL_Rect{16, 344, 120, 74}, B_CHECK, tr("Check"), F_TINY, !strokes.empty()); if (!strokes.empty()) accent(lastBtn()); }
     drawCanvas(canvasRect(), activeGlyph(), checked || showHint || q.writeLevel == 0 ? 2 : q.writeLevel == 1 ? 1 : 0, checked);
-    chips({{"X", "Check"}, {"Y", "Hint"}, {"START", "Show me"}, {"B", "Undo"}, {"F", "Pause"}});
+    chips({{"X", tr("Check")}, {"Y", tr("Hint")}, {"START", tr("Show me")}, {"B", tr("Undo")}, {"F", tr("Pause")}});
   }
 }
 
 void App::drawWelcome() {
   appTile(top, 270, 8, 96);
-  drawText(top, welcomeAgain ? "Set up Banana Kana" : "Welcome to Banana Kana", SDL_Rect{20, 112, 600, 60}, FG, F_MID);
+  drawText(top, welcomeAgain ? tr("Set up Banana Kana") : tr("Welcome to Banana Kana"), SDL_Rect{20, 112, 600, 60}, FG, F_MID);
   if (welcomeStep == 0) {  // step 1 of 5: light or dark, shown live
-    drawWrapped(top, "First, pick a look. Tap one to try it: the whole app changes straight away.",
+    drawWrapped(top, tr("First, pick a look. Tap one to try it: the whole app changes straight away."),
                 SDL_Rect{60, 190, 520, 100}, DIM, F_TINY);
-    drawText(top, "Step 1 of 5 · you can change it later in Settings > Display", SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
+    drawText(top, tr("Step 1 of 5 · you can change it later in Settings > Display"), SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
     for (int k = 0; k < 2; k++) {
       bool light = k == 0, on = prog.settings.light == light;
       SDL_Rect r{16 + k * 312, 16, 296, 300};
@@ -1916,20 +1917,20 @@ void App::drawWelcome() {
       fillRound(bot, SDL_Rect{m.x + 14, m.y + 98, m.w - 28, 34}, 17, hex(0xF28C28));
       const Col tiles[4] = {hex(0x2F7BEA), hex(0x7C4DDB), hex(0x2FA65A), hex(0xE0453A)};
       for (int t = 0; t < 4; t++) fillRound(bot, SDL_Rect{m.x + 14 + t * ((m.w - 28) / 4), m.y + 142, (m.w - 28) / 4 - 8, 36}, 9, tiles[t]);
-      setBold(true); drawText(bot, light ? "Light" : "Dark", SDL_Rect{r.x, r.y + 222, r.w, 40}, FG, F_SMALL); setBold(false);
-      drawText(bot, light ? "bright and clear" : "easy on the eyes at night", SDL_Rect{r.x, r.y + 260, r.w, 28}, DIM, F_MICRO);
-      addBtn(r, B_WTHEME0 + k, light ? "Light" : "Dark", F_SMALL); lastBtn().hidden = true;
+      setBold(true); drawText(bot, light ? tr("Light") : tr("Dark"), SDL_Rect{r.x, r.y + 222, r.w, 40}, FG, F_SMALL); setBold(false);
+      drawText(bot, light ? tr("bright and clear") : tr("easy on the eyes at night"), SDL_Rect{r.x, r.y + 260, r.w, 28}, DIM, F_MICRO);
+      addBtn(r, B_WTHEME0 + k, light ? tr("Light") : tr("Dark"), F_SMALL); lastBtn().hidden = true;
     }
-    if (welcomeAgain) addBtn(SDL_Rect{16, 336, 192, 84}, B_BACK, "Back", F_SMALL);
-    addBtn(welcomeAgain ? SDL_Rect{224, 336, 400, 84} : SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, "Next", F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
-    if (welcomeAgain) chips({{"+", "Light / Dark"}, {"A", "Next"}, {"B", "Back to Settings"}});
-    else chips({{"+", "Light / Dark"}, {"A", "Next"}});
+    if (welcomeAgain) addBtn(SDL_Rect{16, 336, 192, 84}, B_BACK, tr("Back"), F_SMALL);
+    addBtn(welcomeAgain ? SDL_Rect{224, 336, 400, 84} : SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, tr("Next"), F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
+    if (welcomeAgain) chips({{"+", tr("Light / Dark")}, {"A", tr("Next")}, {"B", tr("Back to Settings")}});
+    else chips({{"+", tr("Light / Dark")}, {"A", tr("Next")}});
     return;
   }
   if (welcomeStep == 1) {  // step 2 of 5: seasons of Japan or plain, shown live behind the tiles
-    drawWrapped(top, "And a background. Seasons of Japan follows the calendar: sakura, summer waves, autumn leaves, snow.",
+    drawWrapped(top, tr("And a background. Seasons of Japan follows the calendar: sakura, summer waves, autumn leaves, snow."),
                 SDL_Rect{60, 190, 520, 100}, DIM, F_TINY);
-    drawText(top, "Step 2 of 5 · you can change it later in Settings > Display", SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
+    drawText(top, tr("Step 2 of 5 · you can change it later in Settings > Display"), SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
     const Col SEAS[4] = {hex(0xF29BB4), hex(0x3F8FD8), hex(0xE2683A), hex(0x5F8FC6)};
     const char* SK[4] = {"春", "夏", "秋", "冬"};
     for (int k = 0; k < 2; k++) {
@@ -1950,20 +1951,20 @@ void App::drawWelcome() {
         fillRound(bot, m, 16, BG2);
         for (int y = m.y + 14; y < m.y + m.h - 10; y += 22) fillRound(bot, SDL_Rect{m.x + 16, y, m.w - 32, 6}, 3, mix(BG2, FG, 0.08f));
       }
-      setBold(true); drawText(bot, seasons ? "Seasons" : "Plain", SDL_Rect{r.x, r.y + 222, r.w, 40}, FG, F_SMALL); setBold(false);
-      drawText(bot, seasons ? "petals and snow drift gently" : "clean and still", SDL_Rect{r.x, r.y + 260, r.w, 28}, DIM, F_MICRO);
-      addBtn(r, B_WBG0 + k, seasons ? "Seasons" : "Plain", F_SMALL); lastBtn().hidden = true;
+      setBold(true); drawText(bot, seasons ? tr("Seasons") : tr("Plain"), SDL_Rect{r.x, r.y + 222, r.w, 40}, FG, F_SMALL); setBold(false);
+      drawText(bot, seasons ? tr("petals and snow drift gently") : tr("clean and still"), SDL_Rect{r.x, r.y + 260, r.w, 28}, DIM, F_MICRO);
+      addBtn(r, B_WBG0 + k, seasons ? tr("Seasons") : tr("Plain"), F_SMALL); lastBtn().hidden = true;
     }
-    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, "Next", F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
-    chips({{"+", "Seasons / Plain"}, {"A", "Next"}, {"B", "Back"}});
+    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, tr("Next"), F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
+    chips({{"+", tr("Seasons / Plain")}, {"A", tr("Next")}, {"B", tr("Back")}});
     return;
   }
   if (welcomeStep == 2) {  // step 3 of 5: vibration, felt straight away
-    drawWrapped(top, "Vibration: one tick for a right answer, two buzzes for a wrong one, and a long rumble for unlocks. Tap one to feel it.",
+    drawWrapped(top, tr("Vibration: one tick for a right answer, two buzzes for a wrong one, and a long rumble for unlocks. Tap one to feel it."),
                 SDL_Rect{60, 190, 520, 100}, DIM, F_TINY);
-    drawText(top, "Step 3 of 5 · you can change it later in Settings > Display", SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
-    const char* RN[3] = {"Off", "Light", "Strong"};
-    const char* RS[3] = {"no buzzing", "gentle ticks", "you'll feel it"};
+    drawText(top, tr("Step 3 of 5 · you can change it later in Settings > Display"), SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
+    const char* RN[3] = {tr("Off"), (chinese() ? "弱" : "Light"), tr("Strong")};
+    const char* RS[3] = {tr("no buzzing"), tr("gentle ticks"), tr("you'll feel it")};
     for (int k = 0; k < 3; k++) {
       bool on = prog.settings.rumble == k;
       SDL_Rect r{16 + k * 208, 16, 192, 300};
@@ -1982,16 +1983,16 @@ void App::drawWelcome() {
       drawText(bot, RS[k], SDL_Rect{r.x, r.y + 232, r.w, 28}, DIM, F_MICRO);
       addBtn(r, B_WRUM0 + k, RN[k], F_SMALL); lastBtn().hidden = true;
     }
-    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, "Next", F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
-    chips({{"+", "Off / Light / Strong"}, {"A", "Next"}, {"B", "Back"}});
+    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, tr("Next"), F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
+    chips({{"+", tr("Off / Light / Strong")}, {"A", tr("Next")}, {"B", tr("Back")}});
     return;
   }
   if (welcomeStep == 3) {  // step 4 of 5: try the d-pad and A (each card ticks when you do)
     const bool moved = welcomeControls & 1, pressedA = welcomeControls & 2, done = moved && pressedA;
-    drawWrapped(top, done ? "That's it! The d-pad (or the stick) moves around, A chooses. Press A to carry on."
-                          : "Now try the buttons. Press any direction on the d-pad, then press A.",
+    drawWrapped(top, done ? tr("That's it! The d-pad (or the stick) moves around, A chooses. Press A to carry on.")
+                          : tr("Now try the buttons. Press any direction on the d-pad, then press A."),
                 SDL_Rect{60, 190, 520, 100}, done ? FG : DIM, F_TINY);
-    drawText(top, "Step 4 of 5 · B goes back · F pauses a lesson or drill", SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
+    drawText(top, tr("Step 4 of 5 · B goes back · F pauses a lesson or drill"), SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
     for (int k = 0; k < 2; k++) {
       const bool ok = k == 0 ? moved : pressedA;
       SDL_Rect r{16 + k * 312, 16, 296, 300};
@@ -2007,26 +2008,25 @@ void App::drawWelcome() {
         drawRing(bot, cx, cy, 58, 58, 1.f, ink, ink);
         setBold(true); drawText(bot, "A", SDL_Rect{cx - 58, cy - 58, 116, 116}, PANEL, F_BIG); setBold(false);
       }
-      setBold(true); drawText(bot, k == 0 ? (moved ? "Moved!" : "Press the d-pad") : (pressedA ? "Pressed!" : "Then press A"),
+      setBold(true); drawText(bot, k == 0 ? (moved ? tr("Moved!") : tr("Press the d-pad")) : (pressedA ? tr("Pressed!") : tr("Then press A")),
                               SDL_Rect{r.x, r.y + 196, r.w, 40}, FG, F_SMALL); setBold(false);
-      drawText(bot, k == 0 ? "moves around menus and keys" : "opens, picks and confirms", SDL_Rect{r.x, r.y + 240, r.w, 28}, DIM, F_MICRO);
+      drawText(bot, k == 0 ? tr("moves around menus and keys") : tr("opens, picks and confirms"), SDL_Rect{r.x, r.y + 240, r.w, 28}, DIM, F_MICRO);
     }
-    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, done ? "Next" : "Skip (using the stylus)", F_SMALL); lastBtn().radius = 30;
+    addBtn(SDL_Rect{16, 336, 608, 84}, B_WEL_NEXT, done ? tr("Next") : tr("Skip (using the stylus)"), F_SMALL); lastBtn().radius = 30;
     if (done) accent(lastBtn());
-    chips({{"+", "Try it"}, {"A", done ? "Next" : "Try it"}, {"B", "Back"}});
+    chips({{"+", tr("Try it")}, {"A", done ? tr("Next") : tr("Try it")}, {"B", tr("Back")}});
     return;
   }
-  drawWrapped(top, "Learn hiragana, then katakana, a few kana at a time: a short lesson, then drills. "
-                   "Already know some? Skip ahead. Kana you skip count as known, with a quick review soon to check.",
+  drawWrapped(top, std::string(tr("Learn hiragana, then katakana, a few kana at a time: a short lesson, then drills. ")) + tr("Already know some? Skip ahead. Kana you skip count as known, with a quick review soon to check."),
               SDL_Rect{60, 190, 520, 140}, DIM, F_TINY);
-  drawText(top, "Step 5 of 5 · you can change this later in Settings > Script", SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
-  const char* l[4] = {"New to kana", "I know hiragana", "I know both", "I know some"};
-  const char* sub[4] = {"start at \u3042 \u3044 \u3046 \u3048 \u304a", "all 105, start on katakana", "straight to reviews", "choose the stages in Settings"};
+  drawText(top, tr("Step 5 of 5 · you can change this later in Settings > Script"), SDL_Rect{20, 400, 600, 30}, DIM, F_MICRO);
+  const char* l[4] = {tr("New to kana"), tr("I know hiragana"), tr("I know both"), tr("I know some")};
+  const char* sub[4] = {tr("start at \u3042 \u3044 \u3046 \u3048 \u304a"), tr("all 105, start on katakana"), tr("straight to reviews"), tr("choose the stages in Settings")};
   for (int i = 0; i < 4; i++) {
     addBtn(SDL_Rect{16, 16 + i * 102, 608, 94}, B_WELCOME0 + i, l[i], F_SMALL); lastBtn().sub = sub[i];
     if (i == welcomeSel) accent(lastBtn());
   }
-  chips({{"+", "Choose"}, {"A", "Start"}, {"B", "Back"}});
+  chips({{"+", tr("Choose")}, {"A", tr("Start")}, {"B", tr("Back")}});
 }
 
 // ================================================================== Kitsu, the streak pet
@@ -2048,28 +2048,28 @@ FoxLook App::petLook(FoxMood mood) const {
 
 void App::drawPet() {
   const int st = prog.petStage(), days = prog.pet.days;
-  header("きつね · Your fox", std::to_string(days) + (days == 1 ? " day practised" : " days practised"));
+  header(tr("きつね · Your fox"), std::to_string(days) + (days == 1 ? tr(" day practised") : tr(" days practised")));
   card(top, SDL_Rect{16, 62, 272, 400}, 20);
   drawFox(top, 152, 446, 330, petLook(st == 0 ? FoxMood::Awake : prog.petAwake() ? FoxMood::Awake : FoxMood::Asleep));
   const int X = 306, W = 318;
   setBold(true); drawText(top, prog.pet.name, SDL_Rect{X, 66, W, 56}, FG, F_MID, A_LEFT); setBold(false);
-  std::string line = PET_STAGE_NAME[st];
-  if (prog.pet.acc >= 0) line += " · wearing " + std::string(petAccessories()[prog.pet.acc].name);
+  std::string line = tr(PET_STAGE_NAME[st]);
+  if (prog.pet.acc >= 0) line += tr(" · wearing ") + std::string(petAccessories()[prog.pet.acc].name);
   drawText(top, line, SDL_Rect{X, 124, W, 30}, ACCENT_TXT, F_TINY, A_LEFT);
-  if (st == 0) drawWrapped(top, "Meet today's goal to hatch your egg.", SDL_Rect{X, 170, W, 60}, DIM, F_TINY);
+  if (st == 0) drawWrapped(top, tr("Meet today's goal to hatch your egg."), SDL_Rect{X, 170, W, 60}, DIM, F_TINY);
   else if (st < 4) {
     int next = PET_STAGE_DAYS[st + 1];
-    drawText(top, "Next: " + std::to_string(PET_TAILS[st + 1]) + " tails at " + std::to_string(next) + " days", SDL_Rect{X, 170, W, 28}, DIM, F_MICRO, A_LEFT);
+    drawText(top, tr("Next: ") + std::to_string(PET_TAILS[st + 1]) + tr(" tails at ") + std::to_string(next) + tr(" days"), SDL_Rect{X, 170, W, 28}, DIM, F_MICRO, A_LEFT);
     bar(top, SDL_Rect{X, 204, W - 10, 14}, float(days) / float(next));
-    drawText(top, std::to_string(days) + " / " + std::to_string(next) + " days", SDL_Rect{X, 222, W, 26}, DIM, F_MICRO, A_LEFT);
-  } else drawText(top, "Fully grown: all nine tails!", SDL_Rect{X, 170, W, 28}, ACCENT_TXT, F_TINY, A_LEFT);
+    drawText(top, std::to_string(days) + " / " + std::to_string(next) + tr(" days"), SDL_Rect{X, 222, W, 26}, DIM, F_MICRO, A_LEFT);
+  } else drawText(top, tr("Fully grown: all nine tails!"), SDL_Rect{X, 170, W, 28}, ACCENT_TXT, F_TINY, A_LEFT);
   int streak = prog.currentStreak(), have = 0;
   for (int i = 0; i < int(petAccessories().size()); i++) have += prog.petAccUnlocked(i);
-  const std::string facts[3] = {"Streak: " + std::to_string(streak) + (streak == 1 ? " day" : " days") + " (best " + std::to_string(std::max(streak, prog.bestStreak)) + ")",
-                                std::string(prog.petAwake() ? "Awake: today's goal is met" : "Asleep until today's goal"),
-                                "Accessories: " + std::to_string(have) + " of " + std::to_string(petAccessories().size())};
+  const std::string facts[3] = {tr("Streak: ") + std::to_string(streak) + (streak == 1 ? tr(" day") : tr(" days")) + tr(" (best ") + std::to_string(std::max(streak, prog.bestStreak)) + ")",
+                                std::string(prog.petAwake() ? tr("Awake: today's goal is met") : tr("Asleep until today's goal")),
+                                tr("Accessories: ") + std::to_string(have) + tr(" of ") + std::to_string(petAccessories().size())};
   for (int i = 0; i < 3; i++) drawText(top, facts[i], SDL_Rect{X, 270 + i * 34, W, 30}, DIM, F_MICRO, A_LEFT);
-  drawText(top, "Tails grow with days practised and are never lost.", SDL_Rect{X, 390, W, 30}, DIM, F_MICRO, A_LEFT);
+  drawText(top, tr("Tails grow with days practised and are never lost."), SDL_Rect{X, 390, W, 30}, DIM, F_MICRO, A_LEFT);
 
   // bottom: the eight accessories (a little kit wearing each one), Rename / Take it off
   const auto& acc = petAccessories();
@@ -2082,7 +2082,7 @@ void App::drawPet() {
       FoxLook L; L.stage = 1; L.mood = FoxMood::Awake; L.accessory = i; L.t = 0;
       drawFox(bot, r.x + r.w / 2, r.y + 92, 96, L);
       setBold(true); drawText(bot, acc[i].name, SDL_Rect{r.x + 4, r.y + 98, r.w - 8, 22}, FG, F_MICRO); setBold(false);
-      drawText(bot, wearing ? "wearing" : "tap to wear", SDL_Rect{r.x + 4, r.y + 116, r.w - 8, 20}, wearing ? ACCENT_TXT : DIM, F_MICRO);
+      drawText(bot, wearing ? tr("wearing") : tr("tap to wear"), SDL_Rect{r.x + 4, r.y + 116, r.w - 8, 20}, wearing ? ACCENT_TXT : DIM, F_MICRO);
     } else {
       fillRound(bot, r, 18, mix(BG2, FG, 0.06f));
       lineIcon(bot, "lock", SDL_Rect{r.x + r.w / 2 - 16, r.y + 22, 32, 32}, DIM, 2.4f);
@@ -2092,92 +2092,92 @@ void App::drawPet() {
     }
     addBtn(r, B_ACC0 + i, acc[i].name, F_MICRO); lastBtn().hidden = true;
   }
-  addBtn(SDL_Rect{16, 324, 192, 72}, B_BACK, "Back", F_SMALL);
-  addBtn(SDL_Rect{224, 324, 192, 72}, B_PET_RENAME, "Rename", F_SMALL);
-  addBtn(SDL_Rect{432, 324, 192, 72}, B_PET_NONE, "Take it off", F_SMALL, prog.pet.acc >= 0);
-  chips({{"A", "Wear"}, {"Y", "Rename"}, {"X", "Take off"}, {"B", "Back"}});
+  addBtn(SDL_Rect{16, 324, 192, 72}, B_BACK, tr("Back"), F_SMALL);
+  addBtn(SDL_Rect{224, 324, 192, 72}, B_PET_RENAME, tr("Rename"), F_SMALL);
+  addBtn(SDL_Rect{432, 324, 192, 72}, B_PET_NONE, tr("Take it off"), F_SMALL, prog.pet.acc >= 0);
+  chips({{"A", tr("Wear")}, {"Y", tr("Rename")}, {"X", tr("Take off")}, {"B", tr("Back")}});
 }
 
 void App::drawPetEvolve() {
   const int st = prog.petStage();
   const bool hatched = prog.pet.seenStage < 1;
-  setBold(true); drawText(top, hatched ? "うまれた! " + prog.pet.name + " hatched" : "しんか! " + prog.pet.name + " evolved", SDL_Rect{20, 14, 600, 56}, FG, F_MID); setBold(false);
+  setBold(true); drawText(top, hatched ? "うまれた! " + prog.pet.name + tr(" hatched") : "しんか! " + prog.pet.name + tr(" evolved"), SDL_Rect{20, 14, 600, 56}, FG, F_MID); setBold(false);
   drawFox(top, 320, 462, 360, petLook(FoxMood::Happy));
   card(bot, SDL_Rect{24, 24, 592, 270}, 22);
-  setBold(true); drawText(bot, PET_STAGE_NAME[st], SDL_Rect{40, 40, 560, 52}, FG, F_MID); setBold(false);
-  drawWrapped(bot, PET_STAGE_TEXT[st], SDL_Rect{60, 100, 520, 90}, DIM, F_TINY, A_CENTER);
+  setBold(true); drawText(bot, tr(PET_STAGE_NAME[st]), SDL_Rect{40, 40, 560, 52}, FG, F_MID); setBold(false);
+  drawWrapped(bot, tr(PET_STAGE_TEXT[st]), SDL_Rect{60, 100, 520, 90}, DIM, F_TINY, A_CENTER);
   if (st < 4) {
     int next = PET_STAGE_DAYS[st + 1], days = prog.pet.days;
-    drawText(bot, "Next: " + std::to_string(PET_TAILS[st + 1]) + " tails at " + std::to_string(next) + " days", SDL_Rect{60, 196, 520, 28}, DIM, F_MICRO);
+    drawText(bot, tr("Next: ") + std::to_string(PET_TAILS[st + 1]) + tr(" tails at ") + std::to_string(next) + tr(" days"), SDL_Rect{60, 196, 520, 28}, DIM, F_MICRO);
     bar(bot, SDL_Rect{120, 232, 400, 14}, float(days) / float(next));
   }
-  addBtn(SDL_Rect{24, 320, 592, 84}, B_PET_CONT, "Continue", F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
-  chips({{"A", "Continue"}});
+  addBtn(SDL_Rect{24, 320, 592, 84}, B_PET_CONT, tr("Continue"), F_SMALL); accent(lastBtn()); lastBtn().radius = 30;
+  chips({{"A", tr("Continue")}});
 }
 
 void App::drawPetName() {
-  header("なまえ · Name your fox");
-  setBold(true); drawText(top, "Type a new name", SDL_Rect{20, 70, 600, 40}, DIM, F_TINY); setBold(false);
+  header(tr("なまえ · Name your fox"));
+  setBold(true); drawText(top, tr("Type a new name"), SDL_Rect{20, 70, 600, 40}, DIM, F_TINY); setBold(false);
   SDL_Rect box{100, 120, 440, 110}; card(top, box, 20);
-  if (typed.empty()) drawText(top, "type with the kana keys", box, DIM, F_TINY);
+  if (typed.empty()) drawText(top, tr("type with the kana keys"), box, DIM, F_TINY);
   else drawText(top, typed, box, FG, F_BIG);
-  drawText(top, "Up to " + std::to_string(PET_NAME_MAX) + " kana · now: " + prog.pet.name, SDL_Rect{20, 244, 600, 30}, DIM, F_MICRO);
+  drawText(top, tr("Up to ") + std::to_string(PET_NAME_MAX) + tr(" kana · now: ") + prog.pet.name, SDL_Rect{20, 244, 600, 30}, DIM, F_MICRO);
   FoxLook L = petLook(FoxMood::Happy); drawFox(top, 320, 466, 180, L);
   drawKanaKeyboard();
 }
 
 void App::drawFreeWrite() {
   if (fwList.empty()) {  // draw any kana: it guesses what you drew
-    header("かく · Draw any kana", "any kana · no progress");
+    header(tr("かく · Draw any kana"), tr("any kana · no progress"));
     const Glyph* g = activeGlyph();
     if (!checked) {
-      drawText(top, "Write any kana from memory", SDL_Rect{24, 70, 592, 50}, FG, F_SMALL, A_LEFT);
-      drawWrapped(top, "Hiragana or katakana, in the right stroke order. Then tap \"What is it?\": Banana Kana guesses what you "
-                       "drew and checks your strokes against it. Nothing here changes your progress.", SDL_Rect{24, 130, 592, 140}, DIM, F_TINY);
+      drawText(top, tr("Write any kana from memory"), SDL_Rect{24, 70, 592, 50}, FG, F_SMALL, A_LEFT);
+      drawWrapped(top, std::string(tr("Hiragana or katakana, in the right stroke order. Then tap \"What is it?\": Banana Kana guesses what you ")) +
+                       tr("drew and checks your strokes against it. Nothing here changes your progress."), SDL_Rect{24, 130, 592, 140}, DIM, F_TINY);
     } else if (guesses.empty()) {
-      drawText(top, "Couldn't match that. Try again?", SDL_Rect{24, 70, 592, 60}, FG, F_SMALL, A_LEFT);
+      drawText(top, tr("Couldn't match that. Try again?"), SDL_Rect{24, 70, 592, 60}, FG, F_SMALL, A_LEFT);
     } else {
       const Kana& k = data.kana[guesses[0].kana]; float sc = guesses[0].score;
       SDL_Rect card{24, 58, 200, 200}; fillRound(top, card, 16, PANEL);
       drawText(top, k.glyph, card, sc < 24 ? FG : DIM, F_HUGE);
-      drawText(top, sc < 14 ? "Looks like" : sc < 24 ? "Probably" : "Not sure. Closest:", SDL_Rect{244, 62, 372, 30}, DIM, F_TINY, A_LEFT);
+      drawText(top, sc < 14 ? tr("Looks like") : sc < 24 ? tr("Probably") : tr("Not sure. Closest:"), SDL_Rect{244, 62, 372, 30}, DIM, F_TINY, A_LEFT);
       drawText(top, k.romaji + " · " + scriptName(k.script), SDL_Rect{244, 92, 372, 70}, ACCENT_TXT, F_MID, A_LEFT);
       int okN = 0; for (int x : strokeOk) okN += x;
       std::string res = g && strokes.size() == g->strokes.size()
-          ? (okN == int(strokes.size()) ? "All " + std::to_string(okN) + " strokes in the right order and direction."
-                                        : std::to_string(int(strokes.size()) - okN) + " of " + std::to_string(strokes.size()) + " strokes are off (red). Show me plays the order.")
-          : "It has " + std::to_string(g ? g->strokes.size() : 0) + " strokes; you drew " + std::to_string(strokes.size()) + ".";
+          ? (okN == int(strokes.size()) ? tr("All ") + std::to_string(okN) + tr(" strokes in the right order and direction.")
+                                        : std::to_string(int(strokes.size()) - okN) + tr(" of ") + std::to_string(strokes.size()) + tr(" strokes are off (red). Show me plays the order."))
+          : tr("It has ") + std::to_string(g ? g->strokes.size() : 0) + tr(" strokes; you drew ") + std::to_string(strokes.size()) + ".";
       drawWrapped(top, res, SDL_Rect{244, 168, 372, 90}, correct ? GOOD : FG, F_TINY);
       std::vector<std::string> alt;
       for (size_t i = 1; i < guesses.size(); i++) alt.push_back(data.kana[guesses[i].kana].glyph + " " + data.kana[guesses[i].kana].romaji);
-      if (!alt.empty()) drawText(top, "Or maybe: " + join(alt, " · "), SDL_Rect{24, 280, 592, 34}, DIM, F_TINY, A_LEFT);
+      if (!alt.empty()) drawText(top, tr("Or maybe: ") + join(alt, " · "), SDL_Rect{24, 280, 592, 34}, DIM, F_TINY, A_LEFT);
     }
     // same 5-button column as the Write drill (74 tall, 82 apart)
-    addBtn(SDL_Rect{16, 16, 120, 74}, B_SHOWME, "Show me", F_TINY, g != nullptr);
-    addBtn(SDL_Rect{16, 98, 120, 74}, B_UNDO, "Undo", F_TINY, !checked && !strokes.empty());
-    addBtn(SDL_Rect{16, 180, 120, 74}, B_CLEAR, "Clear", F_TINY, !checked && !strokes.empty());
-    addBtn(SDL_Rect{16, 262, 120, 74}, B_CHECK, checked ? "Again" : "What is it?", F_TINY, checked || !strokes.empty());
+    addBtn(SDL_Rect{16, 16, 120, 74}, B_SHOWME, tr("Show me"), F_TINY, g != nullptr);
+    addBtn(SDL_Rect{16, 98, 120, 74}, B_UNDO, tr("Undo"), F_TINY, !checked && !strokes.empty());
+    addBtn(SDL_Rect{16, 180, 120, 74}, B_CLEAR, tr("Clear"), F_TINY, !checked && !strokes.empty());
+    addBtn(SDL_Rect{16, 262, 120, 74}, B_CHECK, checked ? tr("Again") : tr("What is it?"), F_TINY, checked || !strokes.empty());
     if (checked || !strokes.empty()) accent(lastBtn());
-    addBtn(SDL_Rect{16, 344, 120, 74}, B_BACK, "Back", F_TINY);
+    addBtn(SDL_Rect{16, 344, 120, 74}, B_BACK, tr("Back"), F_TINY);
     drawCanvas(canvasRect(), g, checked ? 2 : 0, checked);
-    chips({{"A", checked ? "Again" : "What is it?"}, {"X", "Undo"}, {"START", "Show me"}, {"B", "Back"}});
+    chips({{"A", checked ? tr("Again") : tr("What is it?")}, {"X", tr("Undo")}, {"START", tr("Show me")}, {"B", tr("Back")}});
     return;
   }
   const Kana& k = data.kana[fwList[fwIdx]]; const Glyph* g = activeGlyph();
   int np = writePartCount(); auto names = Data::partNames(k.glyph);
-  header("かく · Free writing", std::to_string(fwIdx + 1) + " / " + std::to_string(fwList.size()));
+  header(tr("かく · Free writing"), std::to_string(fwIdx + 1) + " / " + std::to_string(fwList.size()));
   SDL_Rect card{24, 58, 200, 200}; fillRound(top, card, 16, PANEL);
   drawText(top, k.glyph, card, checked ? (correct ? GOOD : BAD) : FG, F_HUGE);
   drawText(top, k.romaji, SDL_Rect{244, 58, 372, 80}, ACCENT_TXT, F_BIG, A_LEFT);
-  std::string info = np > 1 ? "Part " + std::to_string(part + 1) + " of 2: " + names[std::min(part, np - 1)] + (part ? ", traced full size" : "")
-                            : std::to_string(g ? g->strokes.size() : 0) + " strokes";
+  std::string info = np > 1 ? tr("Part ") + std::to_string(part + 1) + tr(" of 2: ") + names[std::min(part, np - 1)] + (part ? tr(", traced full size") : "")
+                            : std::to_string(g ? g->strokes.size() : 0) + tr(" strokes");
   drawText(top, info, SDL_Rect{244, 140, 372, 32}, FG, F_TINY, A_LEFT);
-  std::string msg = checked ? (correct ? "Looks right!" : "Not quite. " + feedbackNote)
-                            : "Just practice: nothing here changes your progress. Y switches the guide.";
+  std::string msg = checked ? (correct ? tr("Looks right!") : tr("Not quite. ") + feedbackNote)
+                            : tr("Just practice: nothing here changes your progress. Y switches the guide.");
   drawWrapped(top, msg, SDL_Rect{244, 180, 372, 80}, checked ? (correct ? GOOD : BAD) : DIM, F_TINY);
   if (g) {
     int m = int(g->strokes.size());
-    drawText(top, "STROKE ORDER", SDL_Rect{24, 280, 400, 22}, DIM, F_MICRO, A_LEFT);
+    drawText(top, tr("STROKE ORDER"), SDL_Rect{24, 280, 400, 22}, DIM, F_MICRO, A_LEFT);
     int fs = std::min(110, (592 - (m - 1) * 10) / m);
     for (int i = 0; i < m; i++) {
       SDL_Rect f{24 + i * (fs + 10), 310, fs, fs}; fillRound(top, f, 10, PANEL);
@@ -2187,17 +2187,17 @@ void App::drawFreeWrite() {
       if (!g->strokes[i].empty()) { SDL_Point pt = glyphToBox(g->strokes[i][0], gbox); fillCircle(top, pt.x, pt.y, std::max(4, fs / 18), ACCENT); }
     }
   }
-  const char* gl[3] = {"Guide", "Outline", "No guide"};
+  const char* gl[3] = {tr("Guide"), tr("Outline"), tr("No guide")};
   addBtn(SDL_Rect{16, 16, 120, 62}, B_FW_GUIDE, gl[fwGuide], F_TINY);
-  addBtn(SDL_Rect{16, 84, 120, 62}, B_SHOWME, "Show me", F_TINY);
-  addBtn(SDL_Rect{16, 152, 120, 62}, B_UNDO, part > 0 && strokes.empty() ? "Back" : "Undo", F_TINY, !checked && (!strokes.empty() || part > 0));
-  addBtn(SDL_Rect{16, 220, 120, 62}, B_CLEAR, "Clear", F_TINY, !checked && !strokes.empty());
-  addBtn(SDL_Rect{16, 288, 120, 62}, B_CHECK, checked ? "Again" : (part < np - 1 ? "Next part" : "Check"), F_TINY, checked || !strokes.empty());
+  addBtn(SDL_Rect{16, 84, 120, 62}, B_SHOWME, tr("Show me"), F_TINY);
+  addBtn(SDL_Rect{16, 152, 120, 62}, B_UNDO, part > 0 && strokes.empty() ? tr("Back") : tr("Undo"), F_TINY, !checked && (!strokes.empty() || part > 0));
+  addBtn(SDL_Rect{16, 220, 120, 62}, B_CLEAR, tr("Clear"), F_TINY, !checked && !strokes.empty());
+  addBtn(SDL_Rect{16, 288, 120, 62}, B_CHECK, checked ? tr("Again") : (part < np - 1 ? tr("Next part") : tr("Check")), F_TINY, checked || !strokes.empty());
   if (checked || !strokes.empty()) accent(lastBtn());
-  addBtn(SDL_Rect{16, 356, 120, 62}, B_FW_NEXT, fwList.size() > 1 ? "Next kana" : "Back", F_TINY);
+  addBtn(SDL_Rect{16, 356, 120, 62}, B_FW_NEXT, fwList.size() > 1 ? tr("Next kana") : tr("Back"), F_TINY);
   if (fwList.size() <= 1) lastBtn().id = B_BACK;
   drawCanvas(canvasRect(), g, checked ? 2 : fwGuide == 0 ? 2 : fwGuide == 1 ? 1 : 0, checked);
-  chips({{"A", checked ? "Again" : "Check"}, {"Y", "Guide"}, {"START", "Show me"}, {"L/R", "Kana"}, {"B", "Back"}});
+  chips({{"A", checked ? tr("Again") : tr("Check")}, {"Y", tr("Guide")}, {"START", tr("Show me")}, {"L/R", tr("Kana")}, {"B", tr("Back")}});
 }
 
 int App::kbRows() const { return q.kanaInput ? 7 : 4; }
@@ -2243,41 +2243,41 @@ void App::drawKanaKeyboard() {
     addBtn(SDL_Rect{17 + (i / 5) * 61, 12 + (i % 5) * 54, 57, 50}, B_KANA0 + i, g, F_TINY, !checked);
     lastBtn().radius = 10;
   }
-  const char* mg[4] = {"が", "ぱ", "ゃ", "ー"}; const char* ms[4] = {"dakuten", "handakuten", "small", "long"};
+  const char* mg[4] = {"が", "ぱ", "ゃ", "ー"}; const char* ms[4] = {tr("dakuten"), tr("handakuten"), tr("small"), tr("long")};
   for (int i = 0; i < 4; i++) {
     addBtn(SDL_Rect{16 + i * 108, 286, 100, 62}, B_DAKU + i, kata ? toKata(mg[i]) : mg[i], F_TINY, !checked && !typed.empty());
     lastBtn().sub = ms[i];
   }
-  addBtn(SDL_Rect{448, 286, 176, 62}, B_BKSP, "Delete", F_TINY, !checked && !typed.empty());
-  if (checked) { addBtn(SDL_Rect{16, 356, 608, 72}, B_CONTINUE, "Continue", F_SMALL); accent(lastBtn()); }
+  addBtn(SDL_Rect{448, 286, 176, 62}, B_BKSP, tr("Delete"), F_TINY, !checked && !typed.empty());
+  if (checked) { addBtn(SDL_Rect{16, 356, 608, 72}, B_CONTINUE, tr("Continue"), F_SMALL); accent(lastBtn()); }
   else if (screen == Screen::PetName) {
-    addBtn(SDL_Rect{16, 356, 192, 72}, B_BACK, "Cancel", F_SMALL);
-    addBtn(SDL_Rect{224, 356, 400, 72}, B_CHECK, "Save name", F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn());
-  } else { addBtn(SDL_Rect{16, 356, 608, 72}, B_CHECK, "Check answer", F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn()); }
+    addBtn(SDL_Rect{16, 356, 192, 72}, B_BACK, tr("Cancel"), F_SMALL);
+    addBtn(SDL_Rect{224, 356, 400, 72}, B_CHECK, tr("Save name"), F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn());
+  } else { addBtn(SDL_Rect{16, 356, 608, 72}, B_CHECK, tr("Check answer"), F_SMALL, !typed.empty()); if (!typed.empty()) accent(lastBtn()); }
   if (!checked) markKbCursor();
-  if (screen == Screen::PetName) chips({{"A", "Type"}, {"X", "Save"}, {"B", "Delete / Back"}, {"+", "Move"}});
-  else chips({{"A", "Type"}, {"X", "Check"}, {"B", "Delete"}, {"F", "Pause"}, {"+", "Move"}});
+  if (screen == Screen::PetName) chips({{"A", tr("Type")}, {"X", tr("Save")}, {"B", tr("Delete / Back")}, {"+", tr("Move")}});
+  else chips({{"A", tr("Type")}, {"X", tr("Check")}, {"B", tr("Delete")}, {"F", tr("Pause")}, {"+", tr("Move")}});
 }
 
 void App::drawStats() {
   Script sc = prog.settings.script; int scI = si(sc);
-  header("きろく · Stats", scriptName(sc));
+  header(tr("きろく · Stats"), scriptName(sc));
   int tot = 0, cor = 0; for (auto& [k, st] : prog.stats) { tot += st.seen; cor += st.correct; }
   int streak = prog.currentStreak(), goal = prog.settings.dailyGoal;
-  statBox(top, SDL_Rect{24, 58, 140, 96}, "ANSWERS", std::to_string(tot));
-  statBox(top, SDL_Rect{174, 58, 140, 96}, "ACCURACY", tot ? std::to_string(cor * 100 / tot) + "%" : "-");
-  statBox(top, SDL_Rect{324, 58, 140, 96}, "STREAK", "", F_TINY);
+  statBox(top, SDL_Rect{24, 58, 140, 96}, tr("ANSWERS"), std::to_string(tot));
+  statBox(top, SDL_Rect{174, 58, 140, 96}, tr("ACCURACY"), tot ? std::to_string(cor * 100 / tot) + "%" : "-");
+  statBox(top, SDL_Rect{324, 58, 140, 96}, tr("STREAK"), "", F_TINY);
   { bool lit = streak > 0 && prog.lastGoalDay == dayNumber(prog.now());
     drawFox(top, 356, 143, 50, petLook(prog.petStage() == 0 || lit ? FoxMood::Awake : FoxMood::Asleep));  // Kitsu keeps the streak
     setBold(true); drawText(top, std::to_string(streak), SDL_Rect{380, 92, 76, 28}, FG, F_SMALL, A_LEFT); setBold(false);
-    drawText(top, "best " + std::to_string(std::max(streak, prog.bestStreak)), SDL_Rect{380, 120, 80, 20}, DIM, F_MICRO, A_LEFT); }
-  statBox(top, SDL_Rect{474, 58, 140, 96}, "TIMED BEST", std::to_string(prog.timedBest[scI]));
+    drawText(top, tr("best ") + std::to_string(std::max(streak, prog.bestStreak)), SDL_Rect{380, 120, 80, 20}, DIM, F_MICRO, A_LEFT); }
+  statBox(top, SDL_Rect{474, 58, 140, 96}, tr("TIMED BEST"), std::to_string(prog.timedBest[scI]));
   // last 14 days: right answers (yellow) under misses (red), goal line dashed
   card(top, SDL_Rect{14, 162, 612, 300}, 18);
-  drawText(top, "LAST 14 DAYS", SDL_Rect{24, 168, 200, 22}, DIM, F_MICRO, A_LEFT);
+  drawText(top, tr("LAST 14 DAYS"), SDL_Rect{24, 168, 200, 22}, DIM, F_MICRO, A_LEFT);
   int lx = 300;
-  for (auto [c, l] : std::vector<std::pair<Col, std::string>>{{ACCENT, "right"}, {BAD, "missed"}, {DIM, "goal " + std::to_string(goal)}}) {
-    if (l.rfind("goal", 0) == 0) fillRect(top, SDL_Rect{lx, 178, 16, 3}, c); else fillRound(top, SDL_Rect{lx, 172, 14, 14}, 3, c);
+  for (auto [c, l] : std::vector<std::pair<Col, std::string>>{{ACCENT, tr("right")}, {BAD, tr("missed")}, {DIM, tr("goal ") + std::to_string(goal)}}) {
+    if (l.rfind(tr("goal"), 0) == 0) fillRect(top, SDL_Rect{lx, 178, 16, 3}, c); else fillRound(top, SDL_Rect{lx, 172, 14, 14}, 3, c);
     drawText(top, l, SDL_Rect{lx + 20, 168, 120, 22}, DIM, F_MICRO, A_LEFT);
     lx += 28 + textWidth(top, F_MICRO, l) + 18;
   }
@@ -2297,11 +2297,11 @@ void App::drawStats() {
   }
   int gy = y0 - H * goal / mx;
   for (int x = 24; x < 616; x += 14) fillRect(top, SDL_Rect{x, gy - 1, 8, 3}, DIM);
-  drawText(top, ds[13].answers ? "Today: " + std::to_string(ds[13].answers) + " answers, " + std::to_string(ds[13].correct * 100 / ds[13].answers) + "% right"
-                              : std::string("No answers yet today"), SDL_Rect{24, 434, 592, 30}, DIM, F_MICRO, A_LEFT);
+  drawText(top, ds[13].answers ? tr("Today: ") + std::to_string(ds[13].answers) + tr(" answers, ") + std::to_string(ds[13].correct * 100 / ds[13].answers) + tr("% right")
+                              : std::string(tr("No answers yet today")), SDL_Rect{24, 434, 592, 30}, DIM, F_MICRO, A_LEFT);
 
   // bottom: accuracy heatmap of every kana in this script, in stage order
-  drawText(bot, "ACCURACY BY KANA · tap one to see it in the chart", SDL_Rect{16, 6, 608, 30}, DIM, F_MICRO, A_LEFT);
+  drawText(bot, tr("ACCURACY BY KANA · tap one to see it in the chart"), SDL_Rect{16, 6, 608, 30}, DIM, F_MICRO, A_LEFT);
   int idx = 0;
   for (const Stage& st : data.stages[scI])
     for (int ki : st.kana) {
@@ -2319,12 +2319,12 @@ void App::drawStats() {
       }
     }
   int x = 16;
-  const std::pair<Col, std::string> leg[4] = {{PANEL, "Not seen"}, {BAD_FILL, "Under 60%"}, {mix(PANEL, ACCENT, 0.4f), "60-85%"}, {ACCENT, "85%+"}};
+  const std::pair<Col, std::string> leg[4] = {{PANEL, tr("Not seen")}, {BAD_FILL, tr("Under 60%")}, {mix(PANEL, ACCENT, 0.4f), "60-85%"}, {ACCENT, "85%+"}};
   for (auto& [c, l] : leg) {
     fillRound(bot, SDL_Rect{x, 396, 22, 22}, 5, c); drawText(bot, l, SDL_Rect{x + 28, 392, 130, 30}, DIM, F_MICRO, A_LEFT);
     x += 28 + textWidth(bot, F_MICRO, l) + 24;
   }
-  chips({{"X", "Awards"}, {"START", "Your fox"}, {"Y", "Script"}, {"B", "Back"}});
+  chips({{"X", tr("Awards")}, {"START", tr("Your fox")}, {"Y", tr("Script")}, {"B", tr("Back")}});
 }
 
 std::vector<int> App::missedKana() const {  // kana missed this session, in order, once each (words are skipped)
@@ -2339,80 +2339,80 @@ void App::drawResult() {
   int shown = score;  // counts up from 0 over ~0.7 s (after the fade), easing out
   if (countStart) { float t = std::clamp((SDL_GetTicks() - countStart - 150.f) / 700.f, 0.f, 1.f); shown = int(std::lround(score * (1.f - (1.f - t) * (1.f - t) * (1.f - t)))); }
   if (mode == Mode::Timed) {
-    header("けっか · Timed challenge", scriptName(prog.settings.script));
+    header(tr("けっか · Timed challenge"), scriptName(prog.settings.script));
     int answered = int(results.size()), best = prog.timedBest[si(prog.settings.script)];
     drawText(top, std::to_string(shown), SDL_Rect{24, 60, 150, 190}, ACCENT_TXT, F_HUGE, A_RIGHT);
-    drawText(top, "right", SDL_Rect{184, 150, 130, 70}, DIM, F_MID, A_LEFT);
-    drawText(top, timedNewBest ? "New best!" : score == best ? "Equal best!" : "Best: " + std::to_string(best), SDL_Rect{330, 96, 286, 44}, FG, F_SMALL, A_LEFT);
-    drawWrapped(top, "In 60 seconds, out of " + std::to_string(answered) + " answered." + (goalMet ? " Daily goal reached!" : ""),
+    drawText(top, tr("right"), SDL_Rect{184, 150, 130, 70}, DIM, F_MID, A_LEFT);
+    drawText(top, timedNewBest ? tr("New best!") : score == best ? tr("Equal best!") : tr("Best: ") + std::to_string(best), SDL_Rect{330, 96, 286, 44}, FG, F_SMALL, A_LEFT);
+    drawWrapped(top, tr("In 60 seconds, out of ") + std::to_string(answered) + tr(" answered.") + (goalMet ? tr(" Daily goal reached!") : ""),
                 SDL_Rect{330, 144, 286, 90}, DIM, F_TINY);
     if (answered > 0 && answered <= 40) segBar(top, SDL_Rect{24, 262, 592, 14}, answered, answered, results);
-    statBox(top, SDL_Rect{24, 300, 188, 140}, "ANSWERED", std::to_string(answered));
-    statBox(top, SDL_Rect{226, 300, 188, 140}, "ACCURACY", answered ? std::to_string(score * 100 / answered) + "%" : "-");
-    statBox(top, SDL_Rect{428, 300, 188, 140}, "BEST", std::to_string(best));
+    statBox(top, SDL_Rect{24, 300, 188, 140}, tr("ANSWERED"), std::to_string(answered));
+    statBox(top, SDL_Rect{226, 300, 188, 140}, tr("ACCURACY"), answered ? std::to_string(score * 100 / answered) + "%" : "-");
+    statBox(top, SDL_Rect{428, 300, 188, 140}, tr("BEST"), std::to_string(best));
   } else {
-  header("けっか · Session complete", mode == Mode::Review ? "Review" : mode == Mode::Mixup ? "Mix-ups" : mode == Mode::Focus ? "Practice set"
+  header(tr("けっか · Session complete"), mode == Mode::Review ? tr("Review") : mode == Mode::Mixup ? tr("Mix-ups") : mode == Mode::Focus ? tr("Practice set")
                                      : mode == Mode::Pack && packIdx >= 0 && packIdx < int(data.packs.size()) ? data.packs[packIdx].name : scriptName(prog.settings.script));
   drawText(top, std::to_string(shown), SDL_Rect{24, 60, 150, 190}, ACCENT_TXT, F_HUGE, A_RIGHT);
   if (score == sessionLen && shown == score) medal(top, SDL_Rect{232, 66, 64, 64}, true);  // perfect session: a medal
   drawText(top, "/ " + std::to_string(sessionLen), SDL_Rect{184, 150, 130, 70}, DIM, F_MID, A_LEFT);
-  std::string head = score == sessionLen ? "かんぺき! Perfect!" : score * 10 >= sessionLen * 7 ? "よくできました! Nice!" : "がんばって! Keep going!";
+  std::string head = score == sessionLen ? tr("かんぺき! Perfect!") : score * 10 >= sessionLen * 7 ? tr("よくできました! Nice!") : tr("がんばって! Keep going!");
   drawText(top, head, SDL_Rect{330, 96, 286, 44}, FG, F_SMALL, A_LEFT);
-  std::string body = missed.empty() ? "Every answer was right." : std::to_string(missed.size()) + (mode == Mode::Pack ? (missed.size() == 1 ? " word comes" : " words come") + std::string(" back sooner.")
-                                                        : (missed.size() == 1 ? " kana goes" : " answers go") + std::string(" back into review."));
-  if (goalMet) body += " Daily goal reached: " + std::to_string(prog.streak) + "-day streak!";
+  std::string body = missed.empty() ? tr("Every answer was right.") : std::to_string(missed.size()) + (mode == Mode::Pack ? (missed.size() == 1 ? tr(" word comes") : tr(" words come")) + std::string(tr(" back sooner."))
+                                                        : (missed.size() == 1 ? tr(" kana goes") : tr(" answers go")) + std::string(tr(" back into review.")));
+  if (goalMet) body += tr(" Daily goal reached: ") + std::to_string(prog.streak) + tr("-day streak!");
   drawWrapped(top, body, SDL_Rect{330, 144, 286, 110}, DIM, F_TINY);
   segBar(top, SDL_Rect{24, 262, 592, 14}, sessionLen, sessionLen, results);
   if (mode == Mode::Pack && packIdx >= 0) {
     PackInfo pi = packInfo(data, prog, packIdx); const Pack& pk = data.packs[packIdx];
     statBox(top, SDL_Rect{24, 300, 188, 140}, pk.jp, pk.name, F_TINY);
-    statBox(top, SDL_Rect{226, 300, 188, 140}, "WORDS KNOWN", std::to_string(pi.known) + " / " + std::to_string(pi.total));
-    statBox(top, SDL_Rect{428, 300, 188, 140}, "WAITING ON KANA", pi.total - pi.ready ? std::to_string(pi.total - pi.ready) + " words" : "none", F_TINY);
+    statBox(top, SDL_Rect{226, 300, 188, 140}, tr("WORDS KNOWN"), std::to_string(pi.known) + " / " + std::to_string(pi.total));
+    statBox(top, SDL_Rect{428, 300, 188, 140}, tr("WAITING ON KANA"), pi.total - pi.ready ? std::to_string(pi.total - pi.ready) + tr(" words") : tr("none"), F_TINY);
   } else {
-  if (newlyKnown.empty()) statBox(top, SDL_Rect{24, 300, 188, 140}, "NEWLY KNOWN", "Not this time: steps still count", F_MICRO);
-  else statBox(top, SDL_Rect{24, 300, 188, 140}, "NEWLY KNOWN", join(newlyKnown, " "));
-  statBox(top, SDL_Rect{226, 300, 188, 140}, "STRENGTHENED", strengthened ? std::to_string(strengthened) + (strengthened == 1 ? " step won" : " steps won") : "no steps this time", F_TINY);
+  if (newlyKnown.empty()) statBox(top, SDL_Rect{24, 300, 188, 140}, tr("NEWLY KNOWN"), tr("Not this time: steps still count"), F_MICRO);
+  else statBox(top, SDL_Rect{24, 300, 188, 140}, tr("NEWLY KNOWN"), join(newlyKnown, " "));
+  statBox(top, SDL_Rect{226, 300, 188, 140}, tr("STRENGTHENED"), strengthened ? std::to_string(strengthened) + (strengthened == 1 ? tr(" step won") : tr(" steps won")) : tr("no steps this time"), F_TINY);
   int todayN = prog.today == dayNumber(prog.now()) ? prog.todayCount : 0, goal = prog.settings.dailyGoal;
-  statBox(top, SDL_Rect{428, 300, 188, 140}, "DAILY GOAL", todayN >= goal ? "met · " + std::to_string(todayN) + " today"
+  statBox(top, SDL_Rect{428, 300, 188, 140}, tr("DAILY GOAL"), todayN >= goal ? tr("met · ") + std::to_string(todayN) + tr(" today")
                                                    : std::to_string(todayN) + " / " + std::to_string(goal), F_TINY);
   }
   }
 
-  drawText(bot, "TO REVIEW", SDL_Rect{16, 10, 300, 24}, DIM, F_MICRO, A_LEFT);
+  drawText(bot, tr("TO REVIEW"), SDL_Rect{16, 10, 300, 24}, DIM, F_MICRO, A_LEFT);
   if (missed.empty()) {  // a clean sheet gets a little moment instead of an empty box
     card(bot, SDL_Rect{16, 40, 608, 170}, 20);
     lineIcon(bot, "check", SDL_Rect{48, 82, 80, 80}, GOOD, 4.f);
-    setBold(true); drawText(bot, "Clean sheet!", SDL_Rect{150, 70, 440, 50}, FG, F_SMALL, A_LEFT); setBold(false);
-    drawText(bot, "Nothing to review from this session.", SDL_Rect{150, 120, 440, 40}, DIM, F_TINY, A_LEFT);
+    setBold(true); drawText(bot, tr("Clean sheet!"), SDL_Rect{150, 70, 440, 50}, FG, F_SMALL, A_LEFT); setBold(false);
+    drawText(bot, tr("Nothing to review from this session."), SDL_Rect{150, 120, 440, 40}, DIM, F_TINY, A_LEFT);
   }
   for (size_t i = 0; i < missed.size() && i < 3; i++) {
     SDL_Rect r{16 + int(i) * 206, 40, 196, 170}; boxRound(bot, r, 12, BAD_FILL, BAD, 2);
     drawText(bot, missed[i].prompt, SDL_Rect{r.x + 6, r.y + 8, r.w - 12, 70}, FG, F_MID);
     drawText(bot, missed[i].answer, SDL_Rect{r.x + 6, r.y + 84, r.w - 12, 40}, ACCENT_TXT, F_SMALL);
-    drawText(bot, "You said " + missed[i].said, SDL_Rect{r.x + 6, r.y + 128, r.w - 12, 30}, DIM, F_MICRO);
+    drawText(bot, tr("You said ") + missed[i].said, SDL_Rect{r.x + 6, r.y + 128, r.w - 12, 30}, DIM, F_MICRO);
   }
-  if (missed.size() > 3) drawText(bot, "+" + std::to_string(missed.size() - 3) + " more", SDL_Rect{16, 214, 608, 24}, DIM, F_MICRO);
+  if (missed.size() > 3) drawText(bot, "+" + std::to_string(missed.size() - 3) + tr(" more"), SDL_Rect{16, 214, 608, 24}, DIM, F_MICRO);
   bool unlock = !pendingUnlocks.empty();
-  std::string again = unlock ? "Continue" : mode == Mode::Timed ? "Try again" : mode == Mode::Review ? (modeAvailable(Mode::Review) ? "More reviews" : "Practice")
-                   : mode == Mode::Mixup ? "More mix-ups" : mode == Mode::Pack ? "More words" : "Practise again";
-  std::string homeLbl = mode == Mode::Pack && !unlock ? "Packs" : "Home";
+  std::string again = unlock ? tr("Continue") : mode == Mode::Timed ? tr("Try again") : mode == Mode::Review ? (modeAvailable(Mode::Review) ? tr("More reviews") : tr("Practice"))
+                   : mode == Mode::Mixup ? tr("More mix-ups") : mode == Mode::Pack ? tr("More words") : tr("Practise again");
+  std::string homeLbl = mode == Mode::Pack && !unlock ? tr("Packs") : tr("Home");
   if (!unlock && !missedKana().empty()) {  // Again stays the big accent button (A); Review mistakes is X
     addBtn(SDL_Rect{16, 330, 160, 84}, B_HOME, homeLbl, F_SMALL);
-    addBtn(SDL_Rect{188, 330, 200, 84}, B_REVIEW_MISSED, "Review mistakes", F_TINY);
+    addBtn(SDL_Rect{188, 330, 200, 84}, B_REVIEW_MISSED, tr("Review mistakes"), F_TINY);
     addBtn(SDL_Rect{400, 330, 224, 84}, B_AGAIN, again, F_SMALL); accent(lastBtn());
-    chips({{"A", "Again"}, {"X", "Mistakes"}, {"B", homeLbl}});
+    chips({{"A", tr("Again")}, {"X", tr("Mistakes")}, {"B", homeLbl}});
   } else {
     addBtn(SDL_Rect{16, 330, 180, 84}, B_HOME, homeLbl, F_SMALL);
     addBtn(SDL_Rect{212, 330, 412, 84}, B_AGAIN, again, F_SMALL); accent(lastBtn());
-    chips({{"A", unlock ? "Continue" : "Again"}, {"B", homeLbl}});
+    chips({{"A", unlock ? tr("Continue") : tr("Again")}, {"B", homeLbl}});
   }
 }
 
 void App::drawPacks() {
   { int known = 0, total = 0; for (int i = 0; i < int(data.packs.size()); i++) { PackInfo pi = packInfo(data, prog, i); known += pi.known; total += pi.total; }
-    header("ことば · Word packs", std::to_string(known) + " / " + std::to_string(total) + " words known"); }
+    header(tr("ことば · Word packs"), std::to_string(known) + " / " + std::to_string(total) + tr(" words known")); }
   int n = int(data.packs.size());
-  if (!n) { drawText(top, "No word packs installed", SDL_Rect{24, 100, 592, 60}, DIM, F_SMALL); return; }
+  if (!n) { drawText(top, tr("No word packs installed"), SDL_Rect{24, 100, 592, 60}, DIM, F_SMALL); return; }
   packSel = std::clamp(packSel, 0, n - 1);
   const Pack& pk = data.packs[packSel]; PackInfo pi = packInfo(data, prog, packSel);
   bool open = pi.ready >= PACK_MIN;
@@ -2420,10 +2420,10 @@ void App::drawPacks() {
   drawText(top, pk.jp, SDL_Rect{24, 54, 380, 76}, FG, F_BIG, A_LEFT);
   drawText(top, pk.name, SDL_Rect{24, 128, 380, 34}, ACCENT_TXT, F_SMALL, A_LEFT);
   drawWrapped(top, pk.desc, SDL_Rect{24, 164, 592, 56}, DIM, F_TINY);
-  statBox(top, SDL_Rect{424, 58, 192, 96}, "KNOWN", std::to_string(pi.known) + " / " + std::to_string(pi.total));
+  statBox(top, SDL_Rect{424, 58, 192, 96}, tr("KNOWN"), std::to_string(pi.known) + " / " + std::to_string(pi.total));
   // a few words you can practise now, known ones ticked
   std::vector<int> ready = readyWords(data, prog, packSel);
-  drawText(top, open ? "READY TO PRACTISE · " + std::to_string(pi.ready) + " WORDS" : "UNLOCK MORE KANA TO OPEN THIS PACK",
+  drawText(top, open ? tr("READY TO PRACTISE · ") + std::to_string(pi.ready) + tr(" WORDS") : tr("UNLOCK MORE KANA TO OPEN THIS PACK"),
            SDL_Rect{24, 234, 592, 22}, open ? DIM : ACCENT_TXT, F_MICRO, A_LEFT);
   for (int i = 0; i < 8 && i < int(ready.size()); i++) {
     const Word& w = data.words[ready[i]]; bool known = prog.step(Progress::keyWord(w)) >= KNOWN_STEP;
@@ -2432,29 +2432,29 @@ void App::drawPacks() {
     drawText(top, w.kana, SDL_Rect{r.x + 6, r.y + 6, r.w - 12, 42}, FG, F_SMALL);
     drawText(top, w.english, SDL_Rect{r.x + 6, r.y + 50, r.w - 12, 26}, known ? ACCENT_TXT : DIM, F_MICRO);
   }
-  if (ready.empty()) drawWrapped(top, "Words appear here as soon as every kana in them is unlocked.", SDL_Rect{24, 260, 592, 60}, DIM, F_TINY);
-  if (pi.total > pi.ready) drawText(top, std::to_string(pi.total - pi.ready) + " more as you unlock kana", SDL_Rect{24, 440, 592, 24}, DIM, F_MICRO, A_LEFT);
+  if (ready.empty()) drawWrapped(top, tr("Words appear here as soon as every kana in them is unlocked."), SDL_Rect{24, 260, 592, 60}, DIM, F_TINY);
+  if (pi.total > pi.ready) drawText(top, std::to_string(pi.total - pi.ready) + tr(" more as you unlock kana"), SDL_Rect{24, 440, 592, 24}, DIM, F_MICRO, A_LEFT);
   // bottom: 3 x 4 pack tiles
   for (int i = 0; i < n && i < 12; i++) {
     PackInfo p = packInfo(data, prog, i); bool ok = p.ready >= PACK_MIN;
     SDL_Rect r{16 + (i % 3) * 204, 10 + (i / 3) * 84, 196, 76};
     addBtn(r, B_PACK0 + i, data.packs[i].jp, F_SMALL); Button& b = lastBtn();
-    b.sub = ok ? std::to_string(p.known) + " / " + std::to_string(p.total) + " known" : "locked";
+    b.sub = ok ? std::to_string(p.known) + " / " + std::to_string(p.total) + tr(" known") : tr("locked");
     if (!ok) { b.fill = BG; b.line = DIS_LINE; b.text = DIS_TXT; b.subText = DIS_TXT; b.icon = 1; }
     else if (p.known == p.total) { accent(b); b.icon = 2; }
     if (i == packSel) { b.line = ACC_LINE; b.lineW = 4; }
   }
-  addBtn(SDL_Rect{16, 350, 150, 64}, B_BACK, "Back", F_SMALL);
-  addBtn(SDL_Rect{176, 350, 150, 64}, B_PACK_BROWSE, "Words", F_SMALL);
-  addBtn(SDL_Rect{336, 350, 288, 64}, B_PACK_START, open ? "Practise" : "Learn more kana", F_SMALL, open);
+  addBtn(SDL_Rect{16, 350, 150, 64}, B_BACK, tr("Back"), F_SMALL);
+  addBtn(SDL_Rect{176, 350, 150, 64}, B_PACK_BROWSE, tr("Words"), F_SMALL);
+  addBtn(SDL_Rect{336, 350, 288, 64}, B_PACK_START, open ? tr("Practise") : tr("Learn more kana"), F_SMALL, open);
   if (open) accent(lastBtn());
-  chips({{"+", "Choose"}, {"A", "Practise"}, {"Y", "Words"}, {"B", "Back"}});
+  chips({{"+", tr("Choose")}, {"A", tr("Practise")}, {"Y", tr("Words")}, {"B", tr("Back")}});
 }
 
 void App::drawPackWords() {
   const Pack& pk = data.packs[std::clamp(packSel, 0, int(data.packs.size()) - 1)];
   int n = int(pk.words.size()); wordSel = std::clamp(wordSel, 0, std::max(0, n - 1));
-  header("ことば · " + pk.name, std::to_string(packInfo(data, prog, packSel).known) + " / " + std::to_string(n) + " known");
+  header("ことば · " + pk.name, std::to_string(packInfo(data, prog, packSel).known) + " / " + std::to_string(n) + tr(" known"));
   if (!n) return;
   auto missing = [&](const Word& w) {  // kana in the word that aren't unlocked yet
     std::vector<std::string> m; Script ws = w.katakana ? Script::Katakana : Script::Hiragana;
@@ -2474,10 +2474,10 @@ void App::drawPackWords() {
   std::vector<std::string> parts = Data::partNames(w.kana);
   drawText(top, join(parts, " + "), SDL_Rect{24, 310, 592, 36}, DIM, F_TINY);
   std::string status;
-  if (!ready) status = "Locked: unlock " + join(missing(w), " ") + " to practise it";
-  else if (st >= KNOWN_STEP) status = "Known";
-  else if (met) status = "Learning · step " + std::to_string(st) + " of 4";
-  else status = "New: you'll meet it on a card in your next session";
+  if (!ready) status = tr("Locked: unlock ") + join(missing(w), " ") + tr(" to practise it");
+  else if (st >= KNOWN_STEP) status = tr("Known");
+  else if (met) status = tr("Learning · step ") + std::to_string(st) + tr(" of 4");
+  else status = tr("New: you'll meet it on a card in your next session");
   SDL_Rect sr{24, 360, 592, 60}; fillRound(top, sr, 14, PANEL);
   if (st >= KNOWN_STEP) lineIcon(top, "check", SDL_Rect{sr.x + 18, sr.y + 14, 32, 32}, GOOD, 3.f);
   else if (!ready) lineIcon(top, "lock", SDL_Rect{sr.x + 18, sr.y + 14, 32, 32}, DIM, 2.4f);
@@ -2496,12 +2496,12 @@ void App::drawPackWords() {
     else if (!prog.introduced(k)) b.subText = ACCENT_TXT;  // new to you
     if (page * 15 + i == wordSel) { b.line = ACC_LINE; b.lineW = 4; }
   }
-  addBtn(SDL_Rect{16, 350, 180, 64}, B_BACK, "Back", F_SMALL);
+  addBtn(SDL_Rect{16, 350, 180, 64}, B_BACK, tr("Back"), F_SMALL);
   // pager across the rest of the row (the known count lives in the header)
   addBtn(SDL_Rect{212, 350, 110, 64}, B_WPREV, "◀", F_SMALL, page > 0);
-  drawText(bot, "Page " + std::to_string(page + 1) + " of " + std::to_string(pages), SDL_Rect{322, 350, 176, 64}, DIM, F_TINY);
+  drawText(bot, tr("Page ") + std::to_string(page + 1) + tr(" of ") + std::to_string(pages), SDL_Rect{322, 350, 176, 64}, DIM, F_TINY);
   addBtn(SDL_Rect{498, 350, 126, 64}, B_WNEXT, "▶", F_SMALL, page + 1 < pages);
-  chips({{"+", "Move"}, {"L/R", "Page"}, {"B", "Back"}});
+  chips({{"+", tr("Move")}, {"L/R", tr("Page")}, {"B", tr("Back")}});
 }
 
 void App::drawToast() {  // "Achievement unlocked" card across the bottom of the top screen
@@ -2509,7 +2509,7 @@ void App::drawToast() {  // "Achievement unlocked" card across the bottom of the
   const Achievement& a = achievementList()[toastAch];
   SDL_Rect r{60, 384, 520, 84}; boxRound(top, r, 18, PANEL2, ACCENT, 3);
   medal(top, SDL_Rect{r.x + 14, r.y + 12, 56, 56}, true);
-  drawText(top, "ACHIEVEMENT UNLOCKED", SDL_Rect{r.x + 84, r.y + 10, r.w - 100, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
+  drawText(top, tr("ACHIEVEMENT UNLOCKED"), SDL_Rect{r.x + 84, r.y + 10, r.w - 100, 22}, ACCENT_TXT, F_MICRO, A_LEFT);
   drawText(top, a.title, SDL_Rect{r.x + 84, r.y + 32, r.w - 100, 30}, FG, F_TINY, A_LEFT);
   drawText(top, a.desc, SDL_Rect{r.x + 84, r.y + 60, r.w - 100, 20}, DIM, F_MICRO, A_LEFT);
 }
@@ -2517,7 +2517,7 @@ void App::drawToast() {  // "Achievement unlocked" card across the bottom of the
 void App::drawAwards() {
   const auto& A = achievementList(); int n = int(A.size()); awardSel = std::clamp(awardSel, 0, n - 1);
   int got = 0; for (auto& a : A) if (prog.achieved.count(a.id)) got++;
-  header("メダル · Achievements", std::to_string(got) + " / " + std::to_string(n));
+  header(tr("メダル · Achievements"), std::to_string(got) + " / " + std::to_string(n));
   const Achievement& a = A[awardSel]; auto it = prog.achieved.find(a.id); bool have = it != prog.achieved.end();
   // top: the highlighted achievement
   SDL_Rect p{24, 60, 592, 400}; fillRound(top, p, 18, PANEL);
@@ -2525,19 +2525,19 @@ void App::drawAwards() {
   drawText(top, a.title, SDL_Rect{p.x + 170, p.y + 40, p.w - 190, 56}, have ? FG : DIM, F_MID, A_LEFT);
   drawWrapped(top, a.desc, SDL_Rect{p.x + 170, p.y + 102, p.w - 190, 60}, DIM, F_TINY);
   if (have) {
-    static const char* MON[12] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
+    static const char* MON[12] = {tr("Jan"), tr("Feb"), tr("Mar"), tr("Apr"), tr("May"), tr("Jun"), tr("Jul"), tr("Aug"), tr("Sep"), tr("Oct"), tr("Nov"), tr("Dec")};
     int d = it->second, y = d / 10000, m = (d / 100) % 100, dd = d % 100;
-    std::string when = (m >= 1 && m <= 12) ? std::to_string(dd) + " " + MON[m - 1] + " " + std::to_string(y) : "earlier";
-    drawText(top, "Earned " + when, SDL_Rect{p.x + 40, p.y + 190, p.w - 80, 40}, GOOD, F_SMALL, A_LEFT);
+    std::string when = (m >= 1 && m <= 12) ? std::to_string(dd) + " " + MON[m - 1] + " " + std::to_string(y) : tr("earlier");
+    drawText(top, tr("Earned ") + when, SDL_Rect{p.x + 40, p.y + 190, p.w - 80, 40}, GOOD, F_SMALL, A_LEFT);
   } else {
     AchProgress pr = achievementProgress(data, prog, awardSel);
-    drawText(top, "Not yet", SDL_Rect{p.x + 40, p.y + 190, 300, 40}, DIM, F_SMALL, A_LEFT);
+    drawText(top, tr("Not yet"), SDL_Rect{p.x + 40, p.y + 190, 300, 40}, DIM, F_SMALL, A_LEFT);
     if (pr.target > 1) {
       drawText(top, std::to_string(std::min(pr.cur, pr.target)) + " / " + std::to_string(pr.target), SDL_Rect{p.x + 300, p.y + 190, p.w - 340, 40}, ACCENT_TXT, F_SMALL, A_RIGHT);
       bar(top, SDL_Rect{p.x + 40, p.y + 244, p.w - 80, 16}, float(pr.cur) / pr.target);
     }
   }
-  drawWrapped(top, "Earn them by learning kana and words, keeping your streak and racing the timed challenge.",
+  drawWrapped(top, tr("Earn them by learning kana and words, keeping your streak and racing the timed challenge."),
               SDL_Rect{p.x + 40, p.y + 300, p.w - 80, 80}, DIM, F_TINY);
   // bottom: every achievement
   for (int i = 0; i < n; i++) {
@@ -2549,15 +2549,15 @@ void App::drawAwards() {
     drawText(bot, A[i].title, SDL_Rect{r.x + 4, r.y + 46, r.w - 8, 24}, h ? FG : DIS_TXT, F_MICRO);
     addBtn(r, B_AWARD0 + i, ""); lastBtn().hidden = true;
   }
-  addBtn(SDL_Rect{460, 10 + 4 * 78, 164, 72}, B_BACK, "Back", F_SMALL);
-  chips({{"+", "Move"}, {"B", "Back"}});
+  addBtn(SDL_Rect{460, 10 + 4 * 78, 164, 72}, B_BACK, tr("Back"), F_SMALL);
+  chips({{"+", tr("Move")}, {"B", tr("Back")}});
 }
 
 void App::drawOsd() {  // BananaOS's volume / brightness card, across the top of the top screen
   if (!osdUntil) return;
   bool vol = osdWhat == "volume";
   SDL_Rect r{120, 8, 400, 52}; boxRound(top, r, 26, PANEL2, ACCENT, 2);
-  drawText(top, vol ? (osdPct == 0 ? "Muted" : "Volume") : "Brightness", SDL_Rect{r.x + 22, r.y, 130, r.h}, FG, F_TINY, A_LEFT);
+  drawText(top, vol ? (osdPct == 0 ? tr("Muted") : tr("Volume")) : tr("Brightness"), SDL_Rect{r.x + 22, r.y, 130, r.h}, FG, F_TINY, A_LEFT);
   bar(top, SDL_Rect{r.x + 152, r.y + 20, 168, 12}, std::clamp(osdPct, 0, 100) / 100.f);
   drawText(top, std::to_string(osdPct) + "%", SDL_Rect{r.x + 326, r.y, 60, r.h}, ACCENT_TXT, F_TINY, A_RIGHT);
 }
@@ -2566,12 +2566,12 @@ void App::drawPause() {
   SDL_Rect c{70, 90, 500, 270}; card(top, c, 30);
   lineIcon(top, "pause", SDL_Rect{LW / 2 - 34, c.y + 22, 68, 68}, ACCENT, 2.6f);
   drawRing(top, LW / 2, c.y + 56, 38, 5, 1.f, ACCENT, ACCENT);
-  drawText(top, "ひとやすみ · Paused", SDL_Rect{c.x, c.y + 110, c.w, 60}, FG, F_MID);
+  drawText(top, tr("ひとやすみ · Paused"), SDL_Rect{c.x, c.y + 110, c.w, 60}, FG, F_MID);
   drawText(top, screen == Screen::Drill && mode != Mode::Timed
-                    ? "Question " + std::to_string(std::min(index + 1, sessionLen)) + " of " + std::to_string(sessionLen) + " · your answers are saved"
-                    : std::string("Your progress is saved"), SDL_Rect{c.x, c.y + 180, c.w, 40}, DIM, F_TINY);
-  drawText(top, "Up/Down choose · A select · B resume", SDL_Rect{20, 400, 600, 36}, DIM, F_MICRO);
-  const char* labels[3] = {"Resume", "Back to menu", "Quit Banana Kana"};
+                    ? tr("Question ") + std::to_string(std::min(index + 1, sessionLen)) + tr(" of ") + std::to_string(sessionLen) + tr(" · your answers are saved")
+                    : std::string(tr("Your progress is saved")), SDL_Rect{c.x, c.y + 180, c.w, 40}, DIM, F_TINY);
+  drawText(top, tr("Up/Down choose · A select · B resume"), SDL_Rect{20, 400, 600, 36}, DIM, F_MICRO);
+  const char* labels[3] = {tr("Resume"), tr("Back to menu"), tr("Quit Banana Kana")};
   const int ids[3] = {B_RESUME, B_MENU, B_QUIT};
   for (int i = 0; i < 3; i++) {
     addBtn(SDL_Rect{80, 40 + i * 122, 480, 96}, ids[i], labels[i], F_SMALL); lastBtn().radius = 30;  // same corners as the Home start pill
@@ -2617,17 +2617,17 @@ void App::drawChart() {
   int maxRow = 0; for (auto& c : cells) maxRow = std::max(maxRow, c.row);
   const int VIS = 4; chartScroll = std::clamp(chartScroll, 0, std::max(0, maxRow + 1 - VIS));
 
-  header("かなひょう · Kana chart", scriptName(sc));
+  header(tr("かなひょう · Kana chart"), scriptName(sc));
   if (chartSel >= 0) {
     const Kana& k = data.kana[chartSel]; KanaState ks = prog.state(data, chartSel);
     const Glyph* g = data.glyphFor(k.glyph); int stI = data.stageOfKana[chartSel];
     SDL_Rect card{24, 58, 220, 240}; fillRound(top, card, 16, PANEL);
     drawText(top, k.glyph, card, ks == KanaState::Locked ? DIM : FG, F_HUGE);
     drawText(top, k.romaji, SDL_Rect{264, 58, 352, 84}, ACCENT_TXT, F_BIG, A_LEFT);
-    drawText(top, (g ? std::to_string(g->strokes.size()) + (g->strokes.size() == 1 ? " stroke" : " strokes") : std::string("Combination")) + " · " + stageLabel(stI),
+    drawText(top, (g ? std::to_string(g->strokes.size()) + (g->strokes.size() == 1 ? tr(" stroke") : tr(" strokes")) : std::string(tr("Combination"))) + " · " + stageLabel(stI),
              SDL_Rect{264, 144, 352, 30}, DIM, F_TINY, A_LEFT);
-    const char* badge = ks == KanaState::Weak ? "WEAK SPOT" : ks == KanaState::Known ? "KNOWN" : ks == KanaState::Learning ? "LEARNING"
-                      : ks == KanaState::New ? "NEW" : "LOCKED";
+    const char* badge = ks == KanaState::Weak ? tr("WEAK SPOT") : ks == KanaState::Known ? tr("KNOWN") : ks == KanaState::Learning ? tr("LEARNING")
+                      : ks == KanaState::New ? tr("NEW") : tr("LOCKED");
     Col bf = ks == KanaState::Weak ? BAD_FILL : ks == KanaState::Known ? ACCENT : PANEL2;
     Col bt = ks == KanaState::Weak ? BAD : ks == KanaState::Known ? ON_ACCENT : FG;
     int bw = textWidth(top, F_MICRO, badge) + 24;
@@ -2638,30 +2638,30 @@ void App::drawChart() {
     const int today = dayNumber(prog.now());
     std::string acc = s.seen ? std::to_string(s.correct * 100 / s.seen) + "%" : "-";
     int ago = s.last ? dayDiff(dayNumber(s.last), today) : -1;
-    std::string last = !s.seen ? "not yet" : ago < 0 ? "-" : ago == 0 ? "today" : ago == 1 ? "yesterday" : std::to_string(ago) + " days ago";
+    std::string last = !s.seen ? tr("not yet") : ago < 0 ? "-" : ago == 0 ? tr("today") : ago == 1 ? tr("yesterday") : std::to_string(ago) + tr(" days ago");
     int inDays = s.srs > 0 ? dayDiff(today, dayNumber(s.due)) : 0;
-    std::string next = s.step < KNOWN_STEP || s.srs == 0 ? "once known" : s.due <= prog.now() || inDays <= 0 ? "due now"
-                     : inDays == 1 ? "tomorrow" : "in " + std::to_string(inDays) + " days";
-    statBox(top, SDL_Rect{264, 222, 110, 76}, "ACCURACY", acc, F_TINY);
-    statBox(top, SDL_Rect{385, 222, 110, 76}, "LAST SEEN", last, F_TINY);
-    statBox(top, SDL_Rect{506, 222, 110, 76}, "REVIEW", next, F_TINY);
+    std::string next = s.step < KNOWN_STEP || s.srs == 0 ? tr("once known") : s.due <= prog.now() || inDays <= 0 ? tr("due now")
+                     : inDays == 1 ? tr("tomorrow") : tr("in ") + std::to_string(inDays) + tr(" days");
+    statBox(top, SDL_Rect{264, 222, 110, 76}, tr("ACCURACY"), acc, F_TINY);
+    statBox(top, SDL_Rect{385, 222, 110, 76}, tr("LAST SEEN"), last, F_TINY);
+    statBox(top, SDL_Rect{506, 222, 110, 76}, tr("REVIEW"), next, F_TINY);
     const std::string kk = Progress::keyKana(k); std::string mixWith; int mixN = 0, mixTop = 0;
     for (const auto& [pair, n] : prog.confusions) {  // "h:a|h:b", counted both ways
       auto bar = pair.find('|'); std::string a = pair.substr(0, bar), b = pair.substr(bar + 1), other = a == kk ? b : b == kk ? a : "";
       if (other.empty()) continue;
       mixN += n; if (n > mixTop) { mixTop = n; mixWith = other.substr(2); }
     }
-    std::string line = "Seen " + std::to_string(s.seen) + " · right " + std::to_string(s.correct) + " · missed " + std::to_string(s.wrong)
-                     + (mixN ? " · mixed up with " + mixWith + (mixN > mixTop ? " and others" : "") + " ×" + std::to_string(mixN) : "");
+    std::string line = tr("Seen ") + std::to_string(s.seen) + tr(" · right ") + std::to_string(s.correct) + tr(" · missed ") + std::to_string(s.wrong)
+                     + (mixN ? tr(" · mixed up with ") + mixWith + (mixN > mixTop ? tr(" and others") : "") + " ×" + std::to_string(mixN) : "");
     drawText(top, line, SDL_Rect{24, 306, 592, 26}, mixN ? BAD : DIM, F_MICRO, A_LEFT);
     auto h = data.hints.find(k.glyph);
     if (h != data.hints.end()) drawWrapped(top, h->second, SDL_Rect{24, 336, 592, 76}, DIM, F_TINY);
     bool picked = std::count(chartPick.begin(), chartPick.end(), chartSel) > 0;
-    drawText(top, ks == KanaState::Locked ? "Unlocks with stage " + std::to_string(stI + 1) + ". You can still write it freely."
-                  : picked ? "In your practice set. Tap it again or press A to take it out."
-                           : "Tap it again or press A to add it to your practice set.", SDL_Rect{24, 418, 592, 34}, DIM, F_MICRO, A_LEFT);
+    drawText(top, ks == KanaState::Locked ? tr("Unlocks with stage ") + std::to_string(stI + 1) + tr(". You can still write it freely.")
+                  : picked ? tr("In your practice set. Tap it again or press A to take it out.")
+                           : tr("Tap it again or press A to add it to your practice set."), SDL_Rect{24, 418, 592, 34}, DIM, F_MICRO, A_LEFT);
   }
-  const char* tabs[CHART_TABS] = {"Basic", "Voiced", "Combos", "Extras"};
+  const char* tabs[CHART_TABS] = {tr("Basic"), tr("Voiced"), tr("Combos"), tr("Extras")};
   for (int i = 0; i < CHART_TABS; i++) { addBtn(SDL_Rect{16 + i * 116, 10, 108, 44}, B_TAB0 + i, tabs[i], F_TINY); if (i == chartTab) accent(lastBtn()); }
   for (int s = 0; s < 2; s++) {
     Script ss = s ? Script::Katakana : Script::Hiragana;
@@ -2686,18 +2686,18 @@ void App::drawChart() {
   // practice set: drill it or write it freely (with nothing picked, the selected kana)
   int np = int(chartPick.size());
   bool selOk = chartSel >= 0 && prog.isUnlocked(data, chartSel);
-  std::string target = np ? std::to_string(np) + " kana" : chartSel >= 0 ? data.kana[chartSel].glyph : "";
-  addBtn(SDL_Rect{16, 346, 196, 78}, B_PICK_DRILL, "Drill " + target, F_TINY, np > 0 || selOk);
-  lastBtn().sub = np ? "your practice set" : "with look-alikes"; if (np || selOk) accent(lastBtn());
-  addBtn(SDL_Rect{220, 346, 156, 78}, B_PICK_WRITE, "Write " + target, F_TINY, np > 0 || chartSel >= 0); lastBtn().sub = "free practice";
-  addBtn(SDL_Rect{384, 346, 128, 78}, B_PICK_ANY, "Draw any", F_TINY); lastBtn().sub = "it guesses";
-  addBtn(SDL_Rect{520, 346, 104, 78}, B_PICK_CLEAR, "Clear", F_TINY, np > 0); lastBtn().sub = "the set";
-  chips({{"+", "Move"}, {"A", "Pick"}, {"X", "Drill"}, {"START", "Write"}, {"B", "Back"}});
+  std::string target = np ? std::to_string(np) + tr(" kana") : chartSel >= 0 ? data.kana[chartSel].glyph : "";
+  addBtn(SDL_Rect{16, 346, 196, 78}, B_PICK_DRILL, tr("Drill ") + target, F_TINY, np > 0 || selOk);
+  lastBtn().sub = np ? tr("your practice set") : tr("with look-alikes"); if (np || selOk) accent(lastBtn());
+  addBtn(SDL_Rect{220, 346, 156, 78}, B_PICK_WRITE, tr("Write ") + target, F_TINY, np > 0 || chartSel >= 0); lastBtn().sub = tr("free practice");
+  addBtn(SDL_Rect{384, 346, 128, 78}, B_PICK_ANY, tr("Draw any"), F_TINY); lastBtn().sub = tr("it guesses");
+  addBtn(SDL_Rect{520, 346, 104, 78}, B_PICK_CLEAR, tr("Clear"), F_TINY, np > 0); lastBtn().sub = tr("the set");
+  chips({{"+", tr("Move")}, {"A", tr("Pick")}, {"X", tr("Drill")}, {"START", tr("Write")}, {"B", tr("Back")}});
 }
 
 // ------------------------------------------------------------------ settings (modelled on BananaOS Settings)
 std::string App::groupName(int g) const {
-  static const char* N[GROUPS] = {"Practice", "Sessions", "Script", "Display", "Progress", "About"};
+  static const char* N[GROUPS] = {tr("Practice"), tr("Sessions"), tr("Script"), tr("Display"), tr("Progress"), tr("About")};
   return N[g];
 }
 
@@ -2708,7 +2708,7 @@ std::vector<App::SRow> App::settingRows(int g) const {
     SRow x; x.label = label; x.value = value; x.help = help; x.kind = 0; x.canDec = cur > 0; x.canInc = cur < n - 1;
     x.opts = std::move(opts); x.cur = cur; r.push_back(x);
   };
-  const std::vector<std::string> W3 = {"Off", "Sometimes", "Often"};
+  const std::vector<std::string> W3 = {tr("Off"), tr("Sometimes"), tr("Often")};
   auto info = [&](const std::string& label, const std::string& value, const std::string& help) {
     SRow x; x.label = label; x.value = value; x.help = help; x.kind = 2; r.push_back(x);
   };
@@ -2717,81 +2717,80 @@ std::vector<App::SRow> App::settingRows(int g) const {
   };
   switch (g) {
     case 0:
-      choice("Reading", st.reading, 3, WEIGHT_NAMES[st.reading], "See a kana and pick its sound, or see a sound and pick the kana.", W3);
-      choice("Word meanings", st.meanings, 3, WEIGHT_NAMES[st.meanings], "Read a word and pick its meaning. Words only use kana you've unlocked.", W3);
-      choice("Writing", st.writing, 3, WEIGHT_NAMES[st.writing], "Trace the kana with the stylus, stroke by stroke.", W3);
-      choice("Typing", st.typing, 3, WEIGHT_NAMES[st.typing], "Type the answer on the on-screen keyboard.", W3);
-      choice("Typing keyboard", st.kanaKeys ? 1 : 0, 2, st.kanaKeys ? "Kana" : "Romaji",
-             "Romaji: see the kana, type its romaji. Kana: see the romaji, type the kana on a kana keyboard.", {"Romaji", "Kana"});
+      choice(tr("Reading"), st.reading, 3, tr(WEIGHT_NAMES[st.reading]), tr("See a kana and pick its sound, or see a sound and pick the kana."), W3);
+      choice(tr("Word meanings"), st.meanings, 3, tr(WEIGHT_NAMES[st.meanings]), tr("Read a word and pick its meaning. Words only use kana you've unlocked."), W3);
+      choice(tr("Writing"), st.writing, 3, tr(WEIGHT_NAMES[st.writing]), tr("Trace the kana with the stylus, stroke by stroke."), W3);
+      choice(tr("Typing"), st.typing, 3, tr(WEIGHT_NAMES[st.typing]), tr("Type the answer on the on-screen keyboard."), W3);
+      choice(tr("Typing keyboard"), st.kanaKeys ? 1 : 0, 2, st.kanaKeys ? tr("Kana") : tr("Romaji"),
+             tr("Romaji: see the kana, type its romaji. Kana: see the romaji, type the kana on a kana keyboard."), {tr("Romaji"), tr("Kana")});
       break;
     case 1: {
       int li = 1; for (int i = 0; i < 4; i++) if (SESSION_LENS[i] == st.sessionLen) li = i;
-      choice("Session length", li, 4, std::to_string(st.sessionLen) + " questions", "How many questions in each practice session.", {"5", "10", "15", "20"});
-      choice("Review older stages", st.review, 3, REVIEW_NAMES[st.review],
-             "How often kana from stages you've passed come back. Weak kana and reviews that are due always come back.", {"Off", "Some", "Lots"});
+      choice(tr("Session length"), li, 4, std::to_string(st.sessionLen) + tr(" questions"), tr("How many questions in each practice session."), {"5", "10", "15", "20"});
+      choice(tr("Review older stages"), st.review, 3, tr(REVIEW_NAMES[st.review]),
+             tr("How often kana from stages you've passed come back. Weak kana and reviews that are due always come back."), {tr("Off"), tr("Some"), tr("Lots")});
       int gi = 1; for (int i = 0; i < 4; i++) if (GOALS[i] == st.dailyGoal) gi = i;
-      choice("Daily goal", gi, 4, std::to_string(st.dailyGoal) + " answers", "Answer this many questions in a day to keep your streak going.", {"5", "10", "20", "30"});
-      const char* SN[3] = {"Relaxed", "Normal", "Strict"};
-      choice("Writing check", st.strict, 3, SN[st.strict],
-             "How closely your strokes must follow the real ones. Strict also wants the right length and position; relaxed forgives wobbly lines.", {"Relaxed", "Normal", "Strict"});
+      choice(tr("Daily goal"), gi, 4, std::to_string(st.dailyGoal) + tr(" answers"), tr("Answer this many questions in a day to keep your streak going."), {"5", "10", "20", "30"});
+      const char* SN[3] = {tr("Relaxed"), tr("Normal"), tr("Strict")};
+      choice(tr("Writing check"), st.strict, 3, SN[st.strict],
+             tr("How closely your strokes must follow the real ones. Strict also wants the right length and position; relaxed forgives wobbly lines."), {tr("Relaxed"), tr("Normal"), tr("Strict")});
       break; }
     case 2: {
       bool kat = prog.scriptUnlocked(Script::Katakana);
-      SRow x; x.label = "Practise"; x.value = scriptName(st.script); x.kind = 0;
-      x.help = kat ? "Which kana your practice sessions use." : "Katakana unlocks after hiragana stage 10, or skip ahead below.";
+      SRow x; x.label = tr("Practise"); x.value = scriptName(st.script); x.kind = 0;
+      x.help = kat ? tr("Which kana your practice sessions use.") : tr("Katakana unlocks after hiragana stage 10, or skip ahead below.");
       x.canDec = kat && st.script == Script::Katakana; x.canInc = kat && st.script == Script::Hiragana;
       if (kat) { x.opts = {"ひらがな", "カタカナ"}; x.cur = st.script == Script::Katakana ? 1 : 0; }
       r.push_back(x);
       for (int i = 0; i < 2; i++) {
         Script sc = i ? Script::Katakana : Script::Hiragana; int cur = skipCurrent(sc), pend = std::max(skipPending[i], cur);
-        std::string lower = scriptName(sc); lower[0] = char(std::tolower(lower[0]));
+        std::string lower = scriptName(sc); if (!chinese()) lower[0] = char(std::tolower(lower[0]));
         SRow y; y.kind = 3; y.label = scriptName(sc); y.canDec = pend > cur; y.canInc = pend < SKIP_ALL;
-        auto name = [](int v) { return v == 0 ? std::string("Locked") : v >= SKIP_ALL ? std::string("All known") : "Stage " + std::to_string(v); };
-        y.value = pend <= cur ? name(cur) : pend >= SKIP_ALL ? "Skip: all known" : cur == 0 && pend == 1 ? "Unlock" : "Skip to stage " + std::to_string(pend);
-        y.help = pend > cur ? (pend == 1 ? "Press A to unlock katakana now, starting with its first lesson."
-                                         : "Press A to confirm. Kana in the stages before it count as known, with a quick review in a day or two to check.")
-                            : cur >= SKIP_ALL ? "Every " + lower + " stage is open and known. Reviews keep it fresh."
-                            : "Already know some " + lower + "? Use ◀ ▶ to choose where to start, then A to confirm. "
-                              "It only moves forwards: Reset progress starts again.";
+        auto name = [](int v) { return v == 0 ? std::string(tr("Locked")) : v >= SKIP_ALL ? std::string(tr("All known")) : tr("Stage ") + std::to_string(v); };
+        y.value = pend <= cur ? name(cur) : pend >= SKIP_ALL ? tr("Skip: all known") : cur == 0 && pend == 1 ? tr("Unlock") : tr("Skip to stage ") + std::to_string(pend);
+        y.help = pend > cur ? (pend == 1 ? tr("Press A to unlock katakana now, starting with its first lesson.")
+                                         : tr("Press A to confirm. Kana in the stages before it count as known, with a quick review in a day or two to check."))
+                            : cur >= SKIP_ALL ? tr("Every ") + lower + tr(" stage is open and known. Reviews keep it fresh.")
+                            : tr("Already know some ") + lower + std::string(tr("? Use ◀ ▶ to choose where to start, then A to confirm. ")) + tr("It only moves forwards: Reset progress starts again.");
         r.push_back(y);
       }
       break; }
     case 3: {
-      choice("Theme", st.light ? 1 : 0, 2, st.light ? "Light" : "Dark", "Light for the daytime, dark for the evening: the same design either way.", {"Dark", "Light"});
-      choice("Kana font", st.kanaHand ? 1 : 0, 2, st.kanaHand ? "Handwriting" : "Rounded",
-             "How kana look in drills and menus: rounded print (Zen Maru Gothic) or textbook handwriting (Klee One). Lessons and writing always use handwriting, to match the stroke order.", {"Rounded", "Handwriting"});
-      const char* GL[3] = {"Cross", "Grid", "None"}; const char* IN[3] = {"Thin", "Normal", "Thick"};
-      choice("Canvas lines", st.guideLines, 3, GL[st.guideLines], "Guide lines on the writing pad: a centre cross, a finer grid, or none.", {GL[0], GL[1], GL[2]});
-      choice("Ink", st.ink, 3, IN[st.ink], "How thick your strokes are drawn.", {IN[0], IN[1], IN[2]});
-      const char* SO[4] = {"Off", "Quiet", "Normal", "Loud"};
-      choice("Sound", st.sound, 4, SO[st.sound], "Sound effects for taps, right and wrong answers, unlocks and your daily goal.", {SO[0], SO[1], SO[2], SO[3]});
-      const char* RU[3] = {"Off", "Light", "Strong"};
-      choice("Rumble", st.rumble, 3, RU[st.rumble], "One tick for a right answer, two buzzes for a wrong one, three quick ticks when you learn something, and a long rumble for unlocks.", {RU[0], RU[1], RU[2]});
-      const char* BD[6] = {"Plain", "Auto", "春", "夏", "秋", "冬"};
-      const char* BDN[6] = {"Plain", "Seasons (by the calendar)", "Spring 春", "Summer 夏", "Autumn 秋", "Winter 冬"};
-      choice("Background", st.backdrop, 6, BDN[st.backdrop], "Seasons of Japan: sakura in spring, waves and fireflies in summer, maple leaves in autumn, snow in winter. Seasons follows the calendar, or pick one.", {BD[0], BD[1], BD[2], BD[3], BD[4], BD[5]});
+      choice(tr("Theme"), st.light ? 1 : 0, 2, st.light ? tr("Light") : tr("Dark"), tr("Light for the daytime, dark for the evening: the same design either way."), {tr("Dark"), tr("Light")});
+      choice(tr("Kana font"), st.kanaHand ? 1 : 0, 2, st.kanaHand ? tr("Handwriting") : tr("Rounded"),
+             tr("How kana look in drills and menus: rounded print (Zen Maru Gothic) or textbook handwriting (Klee One). Lessons and writing always use handwriting, to match the stroke order."), {tr("Rounded"), tr("Handwriting")});
+      const char* GL[3] = {tr("Cross"), tr("Grid"), tr("None")}; const char* IN[3] = {tr("Thin"), tr("Normal"), tr("Thick")};
+      choice(tr("Canvas lines"), st.guideLines, 3, GL[st.guideLines], tr("Guide lines on the writing pad: a centre cross, a finer grid, or none."), {GL[0], GL[1], GL[2]});
+      choice(tr("Ink"), st.ink, 3, IN[st.ink], tr("How thick your strokes are drawn."), {IN[0], IN[1], IN[2]});
+      const char* SO[4] = {tr("Off"), tr("Quiet"), tr("Normal"), tr("Loud")};
+      choice(tr("Sound"), st.sound, 4, SO[st.sound], tr("Sound effects for taps, right and wrong answers, unlocks and your daily goal."), {SO[0], SO[1], SO[2], SO[3]});
+      const char* RU[3] = {tr("Off"), (chinese() ? "弱" : "Light"), tr("Strong")};
+      choice(tr("Rumble"), st.rumble, 3, RU[st.rumble], tr("One tick for a right answer, two buzzes for a wrong one, three quick ticks when you learn something, and a long rumble for unlocks."), {RU[0], RU[1], RU[2]});
+      const char* BD[6] = {tr("Plain"), tr("Auto"), "春", "夏", "秋", "冬"};
+      const char* BDN[6] = {tr("Plain"), tr("Seasons (by the calendar)"), tr("Spring 春"), tr("Summer 夏"), tr("Autumn 秋"), tr("Winter 冬")};
+      choice(tr("Background"), st.backdrop, 6, BDN[st.backdrop], tr("Seasons of Japan: sakura in spring, waves and fireflies in summer, maple leaves in autumn, snow in winter. Seasons follows the calendar, or pick one."), {BD[0], BD[1], BD[2], BD[3], BD[4], BD[5]});
       break; }
     case 4:
-      info("Sessions played", std::to_string(prog.session), "Every practice session you've started.");
-      info("Last session", prog.lastScore >= 0 ? std::to_string(prog.lastScore) + " / " + std::to_string(prog.lastLen) : "-",
-           "Score from your most recent session.");
-      info("Streak", std::to_string(prog.currentStreak()) + (prog.currentStreak() == 1 ? " day" : " days") + " · best " + std::to_string(prog.bestStreak),
-           "Days in a row you've reached your daily goal.");
-      info("Timed best", "H " + std::to_string(prog.timedBest[0]) + " · K " + std::to_string(prog.timedBest[1]),
-           "Best 60-second challenge score for each script.");
-      action("Reset progress", resetArmed ? "Press A again to confirm" : "Reset",
-             "Forget every answer, streak and best, and lock all stages again. Your settings stay. This can't be undone.");
-      action("Reset settings", resetSetArmed ? "Press A again to confirm" : "Reset",
-             "Put every setting back to how it started: drills, sessions, theme, fonts, sound and rumble. Your progress stays.");
-      action("Run setup again", "Open",
-             "Go through the first-launch steps again: light or dark, background, vibration, and what you already know. Your progress and streak stay; skipping ahead only ever moves you forwards.");
-      info("Backup", backupPath.empty() ? "Off" : "On the SD card",
-           backupPath.empty() ? "No backup copy is kept (only in the installed app)."
-                              : "A copy of your progress is kept in roms/ports/BananaKana/progress-backup.txt. It's restored automatically after a reinstall or reflash.");
+      info(tr("Sessions played"), std::to_string(prog.session), tr("Every practice session you've started."));
+      info(tr("Last session"), prog.lastScore >= 0 ? std::to_string(prog.lastScore) + " / " + std::to_string(prog.lastLen) : "-",
+           tr("Score from your most recent session."));
+      info(tr("Streak"), std::to_string(prog.currentStreak()) + (prog.currentStreak() == 1 ? tr(" day") : tr(" days")) + tr(" · best ") + std::to_string(prog.bestStreak),
+           tr("Days in a row you've reached your daily goal."));
+      info(tr("Timed best"), tr("H ") + std::to_string(prog.timedBest[0]) + tr(" · K ") + std::to_string(prog.timedBest[1]),
+           tr("Best 60-second challenge score for each script."));
+      action(tr("Reset progress"), resetArmed ? tr("Press A again to confirm") : tr("Reset"),
+             tr("Forget every answer, streak and best, and lock all stages again. Your settings stay. This can't be undone."));
+      action(tr("Reset settings"), resetSetArmed ? tr("Press A again to confirm") : tr("Reset"),
+             tr("Put every setting back to how it started: drills, sessions, theme, fonts, sound and rumble. Your progress stays."));
+      action(tr("Run setup again"), tr("Open"),
+             tr("Go through the first-launch steps again: light or dark, background, vibration, and what you already know. Your progress and streak stay; skipping ahead only ever moves you forwards."));
+      info(tr("Backup"), backupPath.empty() ? tr("Off") : tr("On the SD card"),
+           backupPath.empty() ? tr("No backup copy is kept (only in the installed app).")
+                              : tr("A copy of your progress is kept in roms/ports/BananaKana/progress-backup.txt. It's restored automatically after a reinstall or reflash."));
       break;
     case 5:
-      info("Version", version, "Banana Kana for BananaOS on the Anbernic RG DS Plus.");
-      action("Credits", "Open", "Stroke data, fonts and licences.");
+      info(tr("Version"), version, tr("Banana Kana for BananaOS on the Anbernic RG DS Plus."));
+      action(tr("Credits"), tr("Open"), tr("Stroke data, fonts and licences."));
       break;
   }
   return r;
@@ -2800,15 +2799,15 @@ std::vector<App::SRow> App::settingRows(int g) const {
 std::string App::groupSummary(int g) const {
   const Settings& st = prog.settings;
   switch (g) {
-    case 0: { std::vector<std::string> on; const char* n[4] = {"reading", "meanings", "writing", "typing"};
+    case 0: { std::vector<std::string> on; const char* n[4] = {tr("reading"), tr("meanings"), tr("writing"), tr("typing")};
               int w[4] = {st.reading, st.meanings, st.writing, st.typing};
               for (int i = 0; i < 4; i++) if (w[i] > 0) on.push_back(n[i]);
-              return on.empty() ? "all off" : on.size() == 4 ? "all four on" : std::to_string(on.size()) + " of 4 on"; }
-    case 1: return std::to_string(st.sessionLen) + " a go · goal " + std::to_string(st.dailyGoal);  // short: tile subtitles are one line
-    case 2: { std::string s = scriptName(st.script); s[0] = char(std::tolower(s[0])); return s; }
-    case 3: return std::string(st.light ? "Light" : "Dark") + (st.sound ? " · sound on" : " · sound off");
-    case 4: return std::to_string(prog.knownCount(data, Script::Hiragana) + prog.knownCount(data, Script::Katakana)) + " kana known";
-    default: return "version, credits";
+              return on.empty() ? tr("all off") : on.size() == 4 ? tr("all four on") : std::to_string(on.size()) + tr(" of 4 on"); }
+    case 1: return std::to_string(st.sessionLen) + tr(" a go · goal ") + std::to_string(st.dailyGoal);  // short: tile subtitles are one line
+    case 2: { std::string s = scriptName(st.script); if (!chinese()) s[0] = char(std::tolower(s[0])); return s; }
+    case 3: return std::string(st.light ? tr("Light") : tr("Dark")) + (st.sound ? tr(" · sound on") : tr(" · sound off"));
+    case 4: return std::to_string(prog.knownCount(data, Script::Hiragana) + prog.knownCount(data, Script::Katakana)) + tr(" kana known");
+    default: return tr("version, credits");
   }
 }
 
@@ -2899,7 +2898,7 @@ void App::settingPreview(int row) {
   const Settings& st = prog.settings;
   SDL_Rect area{56, 318, 528, 118};
   fillRound(top, area, 18, PANEL2);
-  drawText(top, "PREVIEW", SDL_Rect{area.x + 16, area.y + 8, 200, 20}, DIM, F_MICRO, A_LEFT);
+  drawText(top, tr("PREVIEW"), SDL_Rect{area.x + 16, area.y + 8, 200, 20}, DIM, F_MICRO, A_LEFT);
   if (row == 0) {  // theme: the two looks side by side, the current one ringed
     for (int k = 0; k < 2; k++) {
       bool light = k == 1; SDL_Rect m{area.x + 150 + k * 200, area.y + 14, 160, 92};
@@ -2909,7 +2908,7 @@ void App::settingPreview(int row) {
       fillRound(top, SDL_Rect{m.x + 22, m.y + 22, 80, 8}, 4, light ? hex(0x2B2F36) : hex(0xE8EAEE));
       fillRound(top, SDL_Rect{m.x + 22, m.y + 38, 110, 6}, 3, light ? hex(0xA0A7B0) : hex(0x6B7380));
       fillRound(top, SDL_Rect{m.x + 12, m.y + 60, m.w - 24, 22}, 11, hex(0xF28C28));
-      drawText(top, light ? "Light" : "Dark", SDL_Rect{m.x, m.y + 58, m.w, 26}, hex(0xFFFFFF), F_MICRO);
+      drawText(top, light ? tr("Light") : tr("Dark"), SDL_Rect{m.x, m.y + 58, m.w, 26}, hex(0xFFFFFF), F_MICRO);
     }
   } else if (row == 1) {  // kana font: a sample in the font that's on now
     drawText(top, "あいう アイウ", SDL_Rect{area.x + 100, area.y + 4, area.w - 120, area.h - 8}, FG, F_BIG);
@@ -2928,16 +2927,16 @@ void App::settingPreview(int row) {
       drawStrokeIn(top, stroke, SDL_Rect{pad.x + 8, pad.y + 8, pad.w - 16, pad.h - 16}, FG, 400 * INK[std::clamp(st.ink, 0, 2)] * 0.42f);
   } else if (row == 6) {  // background: the season's motif, drifting
     int sn = seasonNow();
-    if (sn < 0) drawWrapped(top, "The plain striped look. Pick Seasons or a season to see it on both screens.", SDL_Rect{area.x + 24, area.y + 40, area.w - 48, 60}, FG, F_TINY);
+    if (sn < 0) drawWrapped(top, tr("The plain striped look. Pick Seasons or a season to see it on both screens."), SDL_Rect{area.x + 24, area.y + 40, area.w - 48, 60}, FG, F_TINY);
     else {
-      const char* NAME[4] = {"春 Spring: sakura", "夏 Summer: waves and fireflies", "秋 Autumn: momiji", "冬 Winter: snow"};
+      const char* NAME[4] = {tr("春 Spring: sakura"), tr("夏 Summer: waves and fireflies"), tr("秋 Autumn: momiji"), tr("冬 Winter: snow")};
       setBold(true); drawText(top, NAME[sn], SDL_Rect{area.x + 24, area.y + 34, area.w - 48, 34}, FG, F_TINY, A_LEFT); setBold(false);
-      drawWrapped(top, "Drifts gently on menus; stays still in drills and writing.", SDL_Rect{area.x + 24, area.y + 70, area.w - 48, 40}, DIM, F_MICRO);
+      drawWrapped(top, tr("Drifts gently on menus; stays still in drills and writing."), SDL_Rect{area.x + 24, area.y + 70, area.w - 48, 40}, DIM, F_MICRO);
     }
   } else {  // sound / rumble: what you get when it plays
     lineIcon(top, row == 4 ? "play" : "timed", SDL_Rect{area.x + 110, area.y + 32, 56, 56}, ACCENT_TXT, 2.6f);
-    drawWrapped(top, row == 4 ? (st.sound ? "Changing it plays a sample at the new volume." : "Sound effects are off.")
-                              : (st.rumble ? "Changing it buzzes once at the new strength." : "Rumble is off."),
+    drawWrapped(top, row == 4 ? (st.sound ? tr("Changing it plays a sample at the new volume.") : tr("Sound effects are off."))
+                              : (st.rumble ? tr("Changing it buzzes once at the new strength.") : tr("Rumble is off.")),
                 SDL_Rect{area.x + 180, area.y + 34, area.w - 196, 60}, FG, F_TINY);
   }
 }
@@ -2945,11 +2944,11 @@ void App::settingPreview(int row) {
 void App::drawSettings() {
   auto rows = settingRows(setGroup);
   std::vector<std::string> names; for (auto& r : rows) names.push_back(r.label);
-  settingsPanel(setGroup, "SETTINGS", groupName(setGroup), std::to_string(rows.size()) + (rows.size() == 1 ? " setting" : " settings"),
+  settingsPanel(setGroup, tr("SETTINGS"), groupName(setGroup), std::to_string(rows.size()) + (rows.size() == 1 ? tr(" setting") : tr(" settings")),
                 join(names, ", ") + ".");
   card(bot, SDL_Rect{16, 8, 608, 46}, 16);
-  setBold(true); drawText(bot, "Settings", SDL_Rect{34, 8, 300, 46}, FG, F_TINY, A_LEFT); setBold(false);
-  drawText(bot, "Choose a group", SDL_Rect{300, 10, 306, 48}, DIM, F_MICRO, A_RIGHT);
+  setBold(true); drawText(bot, tr("Settings"), SDL_Rect{34, 8, 300, 46}, FG, F_TINY, A_LEFT); setBold(false);
+  drawText(bot, tr("Choose a group"), SDL_Rect{300, 10, 306, 48}, DIM, F_MICRO, A_RIGHT);
   for (int g = 0; g < GROUPS; g++) {
     SDL_Rect r{16 + (g % 3) * 206, 70 + (g / 3) * 170, 196, 160};
     bool on = g == setGroup;
@@ -2960,7 +2959,7 @@ void App::drawSettings() {
     drawText(bot, groupSummary(g), SDL_Rect{r.x + 8, r.y + 120, r.w - 16, 26}, on ? ON_ACCENT : DIM, F_MICRO);
     addBtn(r, B_GROUP0 + g, ""); lastBtn().hidden = true;
   }
-  footer("B", "Close", "A", "Open");
+  footer("B", tr("Close"), "A", tr("Open"));
 }
 
 void App::drawSettingsGroup() {
@@ -2972,7 +2971,7 @@ void App::drawSettingsGroup() {
   if (setGroup == 3) settingPreview(setRow);
   card(bot, SDL_Rect{16, 8, 608, 46}, 16);
   setBold(true); drawText(bot, groupName(setGroup), SDL_Rect{34, 8, 300, 46}, FG, F_TINY, A_LEFT); setBold(false);
-  drawText(bot, "L / R: other groups", SDL_Rect{300, 8, 306, 46}, DIM, F_MICRO, A_RIGHT);
+  drawText(bot, tr("L / R: other groups"), SDL_Rect{300, 8, 306, 46}, DIM, F_MICRO, A_RIGHT);
   // rows keep a comfortable height; groups with more than 5 rows scroll (the selected row stays in view)
   const int VIS = 5, PITCH = 66, nRows = int(rows.size());
   // the window follows the selected row (d-pad) but a stylus drag can move it freely
@@ -3005,16 +3004,16 @@ void App::drawSettingsGroup() {
       addBtn(SDL_Rect{r.x + r.w - 310, r.y, 70, r.h}, B_SDEC0 + i, ""); lastBtn().hidden = true;
       addBtn(SDL_Rect{r.x + r.w - 70, r.y, 70, r.h}, B_SINC0 + i, ""); lastBtn().hidden = true;
     } else if (row.kind == 1) {
-      drawText(bot, row.value, SDL_Rect{r.x + r.w - 330, r.y, 280, r.h}, (row.label == "Reset progress" && resetArmed) || (row.label == "Reset settings" && resetSetArmed) ? BAD : v, F_TINY, A_RIGHT);
+      drawText(bot, row.value, SDL_Rect{r.x + r.w - 330, r.y, 280, r.h}, (row.label == tr("Reset progress") && resetArmed) || (row.label == tr("Reset settings") && resetSetArmed) ? BAD : v, F_TINY, A_RIGHT);
       drawText(bot, "▶", SDL_Rect{r.x + r.w - 44, r.y, 36, r.h}, t, F_MICRO);
     } else {
       drawText(bot, row.value, SDL_Rect{r.x + r.w - 350, r.y, 332, r.h}, v, F_TINY, A_RIGHT);
     }
     addBtn(r, B_SROW0 + i, ""); lastBtn().hidden = true;
   }
-  std::string act = cur.kind == 0 ? "Change" : cur.kind == 1 ? (cur.label.rfind("Reset", 0) == 0 ? "Reset" : "Open")
-                  : cur.kind == 3 ? (cur.canDec ? "Confirm" : "") : "";
-  footer("B", "Back", "A", act);
+  std::string act = cur.kind == 0 ? tr("Change") : cur.kind == 1 ? (cur.label.rfind(tr("Reset"), 0) == 0 ? tr("Reset") : tr("Open"))
+                  : cur.kind == 3 ? (cur.canDec ? tr("Confirm") : "") : "";
+  footer("B", tr("Back"), "A", act);
   if (nRows > VIS) {  // more rows than fit: up/down buttons between the footer pills, plus "3 of 7"
     addBtn(SDL_Rect{234, 410, 64, 56}, B_SUP, "▲", F_TINY, setRow > 0); lastBtn().radius = 28;
     addBtn(SDL_Rect{342, 410, 64, 56}, B_SDOWN, "▼", F_TINY, setRow < nRows - 1); lastBtn().radius = 28;
@@ -3041,25 +3040,25 @@ void App::drawCredits() {
     drawText(top, thanks[i], SDL_Rect{x, 62 + dy, w, 110}, i % 2 ? FG : ACCENT_TXT, F_BIG);
     x += w;
   }
-  drawText(top, "arigatou: thank you for playing!", SDL_Rect{20, 186, 600, 34}, DIM, F_TINY);
+  drawText(top, tr("arigatou: thank you for playing!"), SDL_Rect{20, 186, 600, 34}, DIM, F_TINY);
   fillRound(top, SDL_Rect{170, 232, 300, 44}, 22, ACCENT);
   drawText(top, "BANANA KANA  " + version, SDL_Rect{170, 232, 300, 44}, ON_ACCENT, F_TINY);
   for (int i = 0; i < 7; i++) {
     int bx = 40 + i * 82, by = 318 + int(14 * std::sin(t * 3.f + i * 0.9f));
     appTile(top, bx, by, 52);
   }
-  drawText(top, "For the Anbernic RG DS Plus · code MIT · licences in data/licenses",
+  drawText(top, tr("For the Anbernic RG DS Plus · code MIT · licences in data/licenses"),
            SDL_Rect{20, 420, 600, 34}, DIM, F_MICRO);
 
   // bottom: sticker cards
   struct Card { const char* title; const char* role; const char* who; const char* icon; ModeCol col; };
   const Card cards[6] = {
-    {"BananaOS", "the OS it all runs on", "JorreFog · BananaLinux on GitHub", "play", MC_ORANGE},
-    {"KanjiVG", "stroke order data", "Ulrich Apel · CC BY-SA 3.0", "pencil", MC_BLUE},
-    {"Zen Maru Gothic · Klee One", "rounded and handwriting fonts", "SIL Open Font License 1.1", "book", MC_PURPLE},
-    {"Noto Sans CJK JP", "fallback font", "Google and Adobe · OFL 1.1", "grid", MC_TEAL},
-    {"Banana Player", "showed how BananaOS apps work", "tonywei92 · banana-player on GitHub", "map", MC_GREEN},
-    {"Banana Kana", "hints, words and code", "Parzival3971 and Claude · MIT", "star", MC_RED},
+    {"BananaOS", tr("the OS it all runs on"), "JorreFog · BananaLinux on GitHub", "play", MC_ORANGE},
+    {"KanjiVG", tr("stroke order data"), "Ulrich Apel · CC BY-SA 3.0", "pencil", MC_BLUE},
+    {"Zen Maru Gothic · Klee One", tr("rounded and handwriting fonts"), "SIL Open Font License 1.1", "book", MC_PURPLE},
+    {"Noto Sans CJK JP", tr("fallback font"), "Google and Adobe · OFL 1.1", "grid", MC_TEAL},
+    {"Banana Player", tr("showed how BananaOS apps work"), "tonywei92 · banana-player on GitHub", "map", MC_GREEN},
+    {"Banana Kana", tr("hints, words and code"), "Parzival3971 and Claude · MIT", "star", MC_RED},
   };
   for (int i = 0; i < 6; i++) {
     SDL_Rect r{16 + (i % 2) * 310, 10 + (i / 2) * 112, 298, 102};
@@ -3073,8 +3072,8 @@ void App::drawCredits() {
     drawText(bot, cards[i].role, SDL_Rect{r.x + 24, r.y + 40, r.w - 76, 24}, ACCENT_TXT, F_MICRO, A_LEFT);
     drawText(bot, cards[i].who, SDL_Rect{r.x + 24, r.y + 66, r.w - 32, 24}, DIM, F_MICRO, A_LEFT);
   }
-  addBtn(SDL_Rect{16, 350, 608, 74}, B_BACK, "Back", F_SMALL); accent(lastBtn());
-  chips({{"B", "Back"}});
+  addBtn(SDL_Rect{16, 350, 608, 74}, B_BACK, tr("Back"), F_SMALL); accent(lastBtn());
+  chips({{"B", tr("Back")}});
 }
 
 }  // namespace kt

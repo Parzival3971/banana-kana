@@ -38,4 +38,9 @@ BL="$(cat /run/banana/backlight-bottom 2>/dev/null)"
 } >> "$LOG" 2>&1
 
 cd "$DIR" || exit 1
+# Follow BananaOS unless explicitly overridden. Unknown locales keep English.
+if [ -z "${KT_LANG:-}" ] && [ -r /data/banana/settings.conf ]; then
+  KT_LANG=$(sed -n 's/^[[:space:]]*language[[:space:]]*=[[:space:]]*\([^[:space:]]*\).*/\1/p' /data/banana/settings.conf | head -n 1)
+  export KT_LANG
+fi
 exec ./banana_kana --data "$DIR/data" --state-dir "$STATE" >> "$LOG" 2>&1

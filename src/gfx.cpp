@@ -96,6 +96,7 @@ bool gKanaHand = false;
 bool gBold = false;  // setBold(): Latin text in the bold UI font at any size
 TTF_Font* uiF[F_COUNT];    // Zen Maru Gothic Medium (Latin): English / UI
 TTF_Font* uiB[F_COUNT];    // Zen Maru Gothic Bold (Latin): headings, buttons, big text (F_HUGE..F_SMALL)
+TTF_Font* scF[F_COUNT]{};  // optional Simplified Chinese subset
 TTF_Font* fbF[F_COUNT];    // Noto subset: anything the others lack
 float gFontScale = 1.f;
 
@@ -108,6 +109,7 @@ std::string utf8Encode(uint32_t cp) {
   return o;
 }
 TTF_Font* pickFont(int size, uint32_t cp) {
+  if (scF[size] && !(cp >= 0x3040 && cp <= 0x30ff) && TTF_GlyphIsProvided32(scF[size], cp)) return scF[size];
   bool jp = (cp >= 0x3000 && cp <= 0x30FF) || (cp >= 0x4E00 && cp <= 0x9FFF) || (cp >= 0xFF00 && cp <= 0xFFEF);
   if (jp && gKanaHand && kanaHF[size] && TTF_GlyphIsProvided32(kanaHF[size], cp)) return kanaHF[size];
   if (jp && TTF_GlyphIsProvided32(kanaF[size], cp)) return kanaF[size];
@@ -166,6 +168,7 @@ bool loadFonts(const std::string& dir, float scale, std::string* err) {
     int px = std::max(6, int(std::lround(FONT_PX[i] * gFontScale)));
     kanaF[i] = TTF_OpenFont((dir + "/kana.ttf").c_str(), px);
     uiF[i] = TTF_OpenFont((dir + "/ui.ttf").c_str(), px);
+    if (chinese()) scF[i] = TTF_OpenFont((dir + "/zh-cn/sc.otf").c_str(), px);
     fbF[i] = TTF_OpenFont((dir + "/fallback.ttf").c_str(), px);
     if (!kanaF[i] || !uiF[i] || !fbF[i]) { if (err) *err = TTF_GetError(); return false; }
     kanaHF[i] = TTF_OpenFont((dir + "/kana_hand.ttf").c_str(), px);  // optional
@@ -478,6 +481,27 @@ int wrappedHeight(Win& w, const std::string& s, int width, int font) {
 }
 
 static std::vector<std::string> wrapLines(Win& w, const std::string& s, int width, int font) {
+  if (chinese()) {
+    // Keep Latin words intact, with break opportunities between CJK glyphs.
+    std::vector<std::string> lines;
+    std::string line, token;
+    auto emit = [&]() {
+      if (token.empty()) return;
+      if (!line.empty() && textWidth(w, font, line + token) > width) {
+        lines.push_back(line);
+        line.clear();
+      }
+      if (!line.empty() || token != " ") line += token;
+      token.clear();
+    };
+    for (auto cp : utf8Codepoints(s)) {
+      if (cp < 128 && cp != ' ') token += char(cp);
+      else { emit(); token = utf8Encode(cp); emit(); }
+    }
+    emit();
+    if (!line.empty()) lines.push_back(line);
+    return lines;
+  }
   std::vector<std::string> words; std::string cur;
   for (char ch : s) { if (ch == ' ') { if (!cur.empty()) words.push_back(cur); cur.clear(); } else cur += ch; }
   if (!cur.empty()) words.push_back(cur);

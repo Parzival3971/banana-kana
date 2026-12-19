@@ -10,8 +10,13 @@
 
 namespace kt {
 
+// Select a catalogue once at startup, before creating questions or menus.
+bool loadChinese(const std::string& dir);
+bool chinese();
+const char* tr(const char* text);
+
 enum class Script { Hiragana, Katakana };
-inline const char* scriptName(Script s) { return s == Script::Hiragana ? "Hiragana" : "Katakana"; }
+inline const char* scriptName(Script s) { return s == Script::Hiragana ? tr("Hiragana") : tr("Katakana"); }
 inline int si(Script s) { return s == Script::Hiragana ? 0 : 1; }
 
 struct Kana { Script script; std::string glyph, romaji, group; bool special = false; };  // special: っ ッ ー (read through words)
