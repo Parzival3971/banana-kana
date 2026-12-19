@@ -109,6 +109,45 @@ int dayNumber(Time t) {
 
 Time Progress::now() const { return clock ? clock : Time(std::time(nullptr)); }
 
+namespace {
+using Catalog = std::map<std::string, std::string, std::less<>>;
+Catalog uiText, glosses, hintText;
+std::map<std::string, std::pair<std::string, std::string>> packText;
+
+std::string translated(const Catalog& catalog, const std::string& key, const std::string& fallback) {
+  auto it = catalog.find(key);
+  return it == catalog.end() ? fallback : it->second;
+}
+}  // namespace
+
+bool chinese() { return !uiText.empty(); }
+
+const char* tr(const char* text) {
+  if (!chinese()) return text;
+  auto it = uiText.find(text);
+  return it == uiText.end() ? text : it->second.c_str();
+}
+
+bool loadChinese(const std::string& dir) {
+  if (chinese()) return true;  // menu tables retain pointers into this catalogue
+  for (std::string file : {"ui", "words", "hints", "packs"}) {
+    std::ifstream in(dir + "/zh-cn/" + file + ".tsv");
+    for (std::string line; std::getline(in, line);) {
+      if (!line.empty() && line.back() == '\r') line.pop_back();
+      auto c = split(line, '\t');
+      if (c.size() < 2 || c[0].empty() || c[1].empty()) continue;
+      if (file == "packs") {
+        if (c.size() == 3) packText[c[0]] = {c[1], c[2]};
+      } else {
+        Catalog& table = file == "words" ? glosses : file == "hints" ? hintText : uiText;
+        table[c[0]] = c[1];
+      }
+    }
+    if (!chinese()) return false;
+  }
+  return true;
+}
+
 bool Data::load(const std::string& dir, std::string* err) {
   auto fail = [&](const std::string& m) { if (err) *err = m; return false; };
   {
@@ -123,7 +162,7 @@ bool Data::load(const std::string& dir, std::string* err) {
     for (std::string line; std::getline(f, line);) {
       auto c = split(line, '\t'); if (c.size() < 3 || c[0].empty()) continue;
       uint32_t first = utf8Codepoints(c[0])[0];
-      words.push_back({c[0], c[1], c[2], first >= 0x30A0, c.size() > 3 ? c[3] : ""});
+      words.push_back({c[0], c[1], translated(glosses, c[2], c[2]), first >= 0x30A0, c.size() > 3 ? c[3] : ""});
     }
   }
   {
@@ -131,6 +170,8 @@ bool Data::load(const std::string& dir, std::string* err) {
     for (std::string line; f && std::getline(f, line);) {
       auto c = split(line, '\t'); if (c.size() < 4) continue;
       Pack pk{c[0], c[1], c[2], c[3], {}};
+      auto local = packText.find(pk.id);
+      if (local != packText.end()) { pk.name = local->second.first; pk.desc = local->second.second; }
       for (size_t i = 0; i < words.size(); i++) if (words[i].pack == pk.id) pk.words.push_back(int(i));
       packs.push_back(pk);
     }
@@ -155,7 +196,7 @@ bool Data::load(const std::string& dir, std::string* err) {
     std::ifstream f(dir + "/hints.tsv");  // optional
     for (std::string line; std::getline(f, line);) {
       if (line.empty() || line[0] == '#') continue;
-      auto c = split(line, '\t'); if (c.size() >= 2) hints[c[0]] = c[1];
+      auto c = split(line, '\t'); if (c.size() >= 2) hints[c[0]] = translated(hintText, c[0], c[1]);
     }
   }
   if (kana.empty() || words.empty()) return fail("empty data");
@@ -165,9 +206,9 @@ bool Data::load(const std::string& dir, std::string* err) {
     auto& list = stages[si(s)]; list.clear();
     for (int i = 0; i < STAGE_COUNT; i++) {
       const StageDef& def = STAGE_DEFS[i];
-      Stage st; st.name = s == Script::Hiragana ? def.name : toKatakana(def.name);
+      Stage st; st.name = s == Script::Hiragana ? tr(def.name) : toKatakana(tr(def.name));
       if (i == STAGE_COUNT - 1 && s == Script::Katakana) {  // ッ, ー and new sounds: their own list
-        st.name = "ッ ー and new sounds";
+        st.name = tr("ッ ー and new sounds");
         for (const std::string& g : split(EXTRA_K, ' ')) {
           int idx = findKana(s, g);
           if (idx < 0) return fail("stage kana missing from kana.tsv: " + g);
@@ -192,7 +233,7 @@ bool Data::load(const std::string& dir, std::string* err) {
   for (size_t i = 0; i < kana.size(); i++) if (stageOfKana[i] < 0) return fail("kana in no stage: " + kana[i].glyph);
   for (auto& k : kana) k.special = k.glyph == "っ" || k.glyph == "ッ" || k.glyph == "ー";
   for (const MixDef& m : MIX_DEFS) {
-    MixSet set; set.note = m.note;
+    MixSet set; set.note = tr(m.note);
     for (const std::string& g : chars(m.kana)) {
       uint32_t cp = utf8Codepoints(g)[0];
       int idx = findKana(cp >= 0x30A0 ? Script::Katakana : Script::Hiragana, g);
@@ -287,9 +328,9 @@ void Progress::countAnswer(bool ok, Time t) {  // daily goal, streak and history
 
 const std::vector<PetAccessory>& petAccessories() {
   static const std::vector<PetAccessory> A = {
-    {"bell", "Suzu bell", "answers10"}, {"hachimaki", "Hachimaki", "perfect"}, {"omamori", "Omamori", "streak7"},
-    {"lantern", "Lantern", "timed20"}, {"mask", "Fox mask", "hira_all"}, {"scroll", "Scroll", "words50"},
-    {"kanzashi", "Kanzashi", "kata_all"}, {"daruma", "Daruma", "answers1000"},
+    {"bell", tr("Suzu bell"), "answers10"}, {"hachimaki", tr("Hachimaki"), "perfect"}, {"omamori", tr("Omamori"), "streak7"},
+    {"lantern", tr("Lantern"), "timed20"}, {"mask", tr("Fox mask"), "hira_all"}, {"scroll", tr("Scroll"), "words50"},
+    {"kanzashi", tr("Kanzashi"), "kata_all"}, {"daruma", tr("Daruma"), "answers1000"},
   };
   return A;
 }
@@ -754,25 +795,25 @@ Question makeKanaQuestion(const Data& d, const Progress& p, std::mt19937& rng, i
       for (auto* o : others) if (opts.size() < 4 && !std::count(opts.begin(), opts.end(), o->romaji)) opts.push_back(o->romaji);
       while (opts.size() > 4) opts.pop_back();
       std::shuffle(opts.begin(), opts.end(), rng);
-      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = "How do you read this word?"; q.meaning = meaningHint(w.romaji, w.english);
+      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = tr("How do you read this word?"); q.meaning = meaningHint(w.romaji, w.english);
       q.options = opts; q.answer = w.romaji; q.correct = int(std::find(opts.begin(), opts.end(), w.romaji) - opts.begin());
       return q;
     }
   }
   switch (type) {
     case QType::ReadKana:
-      q.prompt = k.glyph; q.hint = "What sound is this?";
+      q.prompt = k.glyph; q.hint = tr("What sound is this?");
       q.options = fillOptions(romajiPool, k.romaji, rng, n, &q.correct); q.answer = k.romaji; break;
     case QType::RecallKana:
-      q.prompt = k.romaji; q.hint = "Pick the matching kana";
+      q.prompt = k.romaji; q.hint = tr("Pick the matching kana");
       q.options = fillOptions(kanaPool, k.glyph, rng, n, &q.correct); q.optionsAreKana = true; q.answer = k.glyph; break;
     case QType::Write:
       q.writeLevel = p.writeLevel(q.key); q.prompt = k.romaji; q.answer = k.glyph;
-      q.hint = q.writeLevel == 0 ? "Trace the kana over the guide" : q.writeLevel == 1 ? "Write it over the outline" : "Write it from memory";
+      q.hint = q.writeLevel == 0 ? tr("Trace the kana over the guide") : q.writeLevel == 1 ? tr("Write it over the outline") : tr("Write it from memory");
       break;
     case QType::Type:
-      if (p.settings.kanaKeys) { q.prompt = k.romaji; q.hint = "Type it in kana"; q.answer = k.glyph; q.kanaInput = true; }
-      else { q.prompt = k.glyph; q.hint = "Type the romaji"; q.answer = k.romaji; }
+      if (p.settings.kanaKeys) { q.prompt = k.romaji; q.hint = tr("Type it in kana"); q.answer = k.glyph; q.kanaInput = true; }
+      else { q.prompt = k.glyph; q.hint = tr("Type the romaji"); q.answer = k.romaji; }
       break;
     default: break;
   }
@@ -791,15 +832,15 @@ static Question makeWordQuestion(const Data&, const Progress& p, std::mt19937& r
   for (auto* o : pool) if (o->kana != w.kana) { romajiPool.push_back(o->romaji); engPool.push_back(o->english); }
   switch (type) {
     case QType::Meaning:
-      q.prompt = w.kana; q.hint = "What does it mean?";
+      q.prompt = w.kana; q.hint = tr("What does it mean?");
       q.options = fillOptions(engPool, w.english, rng, 6, &q.correct); q.answer = w.english; break;
     case QType::Type:
       q.meaning = meaningHint(w.romaji, w.english);
-      if (p.settings.kanaKeys) { q.prompt = w.romaji; q.hint = "Spell it in kana"; q.answer = w.kana; q.kanaInput = true; }
-      else { q.prompt = w.kana; q.hint = "Type the romaji"; q.answer = w.romaji; }
+      if (p.settings.kanaKeys) { q.prompt = w.romaji; q.hint = tr("Spell it in kana"); q.answer = w.kana; q.kanaInput = true; }
+      else { q.prompt = w.kana; q.hint = tr("Type the romaji"); q.answer = w.romaji; }
       break;
     default:
-      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = "How do you read this word?"; q.meaning = meaningHint(w.romaji, w.english);
+      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = tr("How do you read this word?"); q.meaning = meaningHint(w.romaji, w.english);
       q.options = fillOptions(romajiPool, w.romaji, rng, 6, &q.correct); q.answer = w.romaji; break;
   }
   return q;
@@ -873,7 +914,7 @@ Question makeMatchQuestion(const Data& d, const Progress& p, std::mt19937& rng, 
   Question q = makeKanaQuestion(d, p, rng, ki, QType::RecallKana);
   if (tw < 0 || q.type != QType::RecallKana || q.isWord) return q;
   q.match = true; q.prompt = d.kana[tw].glyph;
-  q.hint = d.kana[ki].script == Script::Katakana ? "Same sound in katakana?" : "Same sound in hiragana?";
+  q.hint = d.kana[ki].script == Script::Katakana ? tr("Same sound in katakana?") : tr("Same sound in hiragana?");
   return q;
 }
 
@@ -882,23 +923,23 @@ Question makeMatchQuestion(const Data& d, const Progress& p, std::mt19937& rng, 
 // ---------------------------------------------------------------- achievements
 const std::vector<Achievement>& achievementList() {
   static const std::vector<Achievement> A = {
-    {"answers10", "First steps", "Answer 10 questions"},
-    {"first_kana", "Got one!", "Learn your first kana"},
-    {"hira_half", "Halfway there", "Know 50 hiragana"},
-    {"hira_all", "ひらがな master", "Know every hiragana"},
-    {"kata_open", "A whole new script", "Unlock katakana"},
-    {"kata_all", "カタカナ master", "Know every katakana"},
-    {"streak3", "On fire", "Reach a 3-day streak"},
-    {"streak7", "Week warrior", "Reach a 7-day streak"},
-    {"streak30", "Unstoppable", "Reach a 30-day streak"},
-    {"words10", "First words", "Know 10 words"},
-    {"words50", "Word collector", "Know 50 words"},
-    {"words150", "Wordsmith", "Know 150 words"},
-    {"pack_done", "Pack complete", "Know every word in a pack"},
-    {"timed20", "Speedy", "Score 20 in the timed challenge"},
-    {"timed40", "Lightning", "Score 40 in the timed challenge"},
-    {"perfect", "Perfect session", "Get every answer right in a session of 10 or more"},
-    {"answers1000", "Dedicated", "Answer 1,000 questions"},
+    {"answers10", tr("First steps"), tr("Answer 10 questions")},
+    {"first_kana", tr("Got one!"), tr("Learn your first kana")},
+    {"hira_half", tr("Halfway there"), tr("Know 50 hiragana")},
+    {"hira_all", tr("ひらがな master"), tr("Know every hiragana")},
+    {"kata_open", tr("A whole new script"), tr("Unlock katakana")},
+    {"kata_all", tr("カタカナ master"), tr("Know every katakana")},
+    {"streak3", tr("On fire"), tr("Reach a 3-day streak")},
+    {"streak7", tr("Week warrior"), tr("Reach a 7-day streak")},
+    {"streak30", tr("Unstoppable"), tr("Reach a 30-day streak")},
+    {"words10", tr("First words"), tr("Know 10 words")},
+    {"words50", tr("Word collector"), tr("Know 50 words")},
+    {"words150", tr("Wordsmith"), tr("Know 150 words")},
+    {"pack_done", tr("Pack complete"), tr("Know every word in a pack")},
+    {"timed20", tr("Speedy"), tr("Score 20 in the timed challenge")},
+    {"timed40", tr("Lightning"), tr("Score 40 in the timed challenge")},
+    {"perfect", tr("Perfect session"), tr("Get every answer right in a session of 10 or more")},
+    {"answers1000", tr("Dedicated"), tr("Answer 1,000 questions")},
   };
   return A;
 }
@@ -995,18 +1036,18 @@ static Question wordQuiz(const Data& d, const Progress& p, std::mt19937& rng, co
   Question q; q.key = Progress::keyWord(w); q.isWord = true;
   switch (kind) {
     case 0:
-      q.type = QType::Meaning; q.prompt = w.kana; q.hint = title + " · What does it mean?";
+      q.type = QType::Meaning; q.prompt = w.kana; q.hint = title + tr(" · What does it mean?");
       q.options = opts([](const Word& x) { return x.english; }, 6, &q.correct); q.answer = w.english; break;
     case 1:
-      q.type = QType::RecallKana; q.prompt = w.english; q.hint = title + " · Which word is it?"; q.optionsAreKana = true;
+      q.type = QType::RecallKana; q.prompt = w.english; q.hint = title + tr(" · Which word is it?"); q.optionsAreKana = true;
       q.options = opts([](const Word& x) { return x.kana; }, 4, &q.correct); q.answer = w.kana; break;
     case 3:
       q.type = QType::Type; q.meaning = meaningHint(w.romaji, w.english);
-      if (p.settings.kanaKeys) { q.prompt = w.romaji; q.hint = title + " · Spell it in kana"; q.answer = w.kana; q.kanaInput = true; }
-      else { q.prompt = w.kana; q.hint = title + " · Type the romaji"; q.answer = w.romaji; }
+      if (p.settings.kanaKeys) { q.prompt = w.romaji; q.hint = title + tr(" · Spell it in kana"); q.answer = w.kana; q.kanaInput = true; }
+      else { q.prompt = w.kana; q.hint = title + tr(" · Type the romaji"); q.answer = w.romaji; }
       break;
     default:
-      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = title + " · How do you read it?"; q.meaning = meaningHint(w.romaji, w.english);
+      q.type = QType::ReadKana; q.prompt = w.kana; q.hint = title + tr(" · How do you read it?"); q.meaning = meaningHint(w.romaji, w.english);
       q.options = opts([](const Word& x) { return x.romaji; }, 6, &q.correct); q.answer = w.romaji; break;
   }
   return q;
@@ -1035,7 +1076,7 @@ Question makePackQuestion(const Data& d, const Progress& p, std::mt19937& rng, i
     const Word& w = d.words[unmet[0]];  // pack order: simpler words first
     ps.intros++; ps.sinceIntro = 0; ps.fresh.push_back(Progress::keyWord(w));
     Question q; q.intro = true; q.isWord = true; q.key = Progress::keyWord(w); q.type = QType::ReadKana;
-    q.prompt = w.kana; q.answer = w.romaji; q.meaning = w.english; q.hint = d.packs[pack].jp + " · New word";
+    q.prompt = w.kana; q.answer = w.romaji; q.meaning = w.english; q.hint = d.packs[pack].jp + tr(" · New word");
     return q;
   }
   ps.sinceIntro++;
@@ -1062,7 +1103,7 @@ Question makeReviewQuestion(const Data& d, const Progress& p, std::mt19937& rng)
     const Word& wd = d.words[dueW[choice - due.size()]];
     std::vector<int> mates;
     for (size_t pi = 0; pi < d.packs.size(); pi++) if (d.packs[pi].id == wd.pack) mates = readyWords(d, p, int(pi));
-    return wordQuiz(d, p, rng, wd, mates, "Review");
+    return wordQuiz(d, p, rng, wd, mates, tr("Review"));
   }
   int ki = due[choice];
   const Settings& st = p.settings;
@@ -1074,7 +1115,7 @@ Question makeReviewQuestion(const Data& d, const Progress& p, std::mt19937& rng)
   double tot = 0; for (double x : tw) tot += x;
   if (tot > 0) { std::discrete_distribution<int> dt(tw.begin(), tw.end()); t = ts[dt(rng)].first; }
   Question q = makeKanaQuestion(d, p, rng, ki, t);
-  q.hint = "Review · " + q.hint;
+  q.hint = tr("Review · ") + q.hint;
   return q;
 }
 
@@ -1092,8 +1133,8 @@ std::vector<MixSet> mixupSets(const Data& d, const Progress& p, Script s) {
     if (ia < 0 || ib < 0 || d.kana[ia].script != s || !p.isUnlocked(d, ia) || !p.isUnlocked(d, ib)) continue;
     bool covered = false;
     for (auto& m : out) if (std::count(m.kana.begin(), m.kana.end(), ia) && std::count(m.kana.begin(), m.kana.end(), ib)) covered = true;
-    if (!covered) out.push_back({{ia, ib}, "You've mixed these up before: " + d.kana[ia].glyph + " is " + d.kana[ia].romaji + ", " +
-                                              d.kana[ib].glyph + " is " + d.kana[ib].romaji + "."});
+    if (!covered) out.push_back({{ia, ib}, tr("You've mixed these up before: ") + d.kana[ia].glyph + tr(" is ") + d.kana[ia].romaji + ", " +
+                                              d.kana[ib].glyph + tr(" is ") + d.kana[ib].romaji + "."});
   }
   return out;
 }
@@ -1125,7 +1166,7 @@ Question makeMixupQuestion(const Data& d, const Progress& p, std::mt19937& rng) 
   q.answer = recall ? k.glyph : k.romaji;
   q.correct = int(std::find(q.options.begin(), q.options.end(), q.answer) - q.options.begin());
   q.prompt = recall ? k.romaji : k.glyph;
-  q.hint = recall ? "Mix-up · which one is " + k.romaji + "?" : "Mix-up · what sound is this?";
+  q.hint = recall ? tr("Mix-up · which one is ") + k.romaji + "?" : tr("Mix-up · what sound is this?");
   return q;
 }
 

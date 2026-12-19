@@ -15,6 +15,10 @@ Lessons, drills and stylus tracing for [BananaOS](https://github.com/JorreFog/ba
 
 </div>
 
+[简体中文使用说明](README.zh-CN.md)
+
+The launcher follows the BananaOS menu language for Simplified Chinese (`zh-cn`). Other locales keep English. Set `KT_LANG=zh-cn` or `KT_LANG=en` to override it. After changing `app/data/zh-cn/*.tsv`, regenerate the bundled font with `python3 tools/subset_zh.py /path/to/NotoSansCJK-Regular.ttc` (requires fonttools).
+
 ## ✨ Features
 
 ### 🎓 Learn

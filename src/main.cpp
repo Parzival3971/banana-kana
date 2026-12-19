@@ -201,6 +201,9 @@ int main(int argc, char** argv) {
     const char* x = getenv("XDG_CONFIG_HOME"); const char* h = getenv("HOME");
     stateDir = x ? std::string(x) + "/banana-kana" : std::string(h ? h : ".") + "/.config/banana-kana";
   }
+  const char* lang = getenv("KT_LANG");
+  if (lang && std::string(lang) == "zh-cn" && !loadChinese(dataDir))
+    fprintf(stderr, "Missing zh-cn catalogue, using English\n");
   App app; app.dataDir = dataDir; std::string err; applyTheme(false);
   if (!app.data.load(dataDir, &err)) { fprintf(stderr, "cannot load data from '%s': %s\n", dataDir.c_str(), err.c_str()); return 2; }
   mkdirs(stateDir); app.statePath = stateDir + "/progress.txt";

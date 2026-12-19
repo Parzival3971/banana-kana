@@ -183,7 +183,7 @@ int App::selfTest(const std::string& shotDir) {
       if (!q.intro && !q.options.empty()) { click(B_TILE0 + q.correct); click(B_CHECK); break; }
       answer(true, false);
     }
-    CHECK(checked && correct && answerStreak > 3 && feedbackNote.find("in a row! " + prog.pet.name + " is cheering.") != std::string::npos, "streak cheer");
+    CHECK(checked && correct && answerStreak > 3 && feedbackNote.find(std::string(tr(" in a row!")) + " " + prog.pet.name + tr(" is cheering.")) != std::string::npos, "streak cheer");
     frame(); shot("q_streak"); click(B_CONTINUE);
     missed = {{"w:あい", "あい", "ai", "x"}}; go(Screen::Result); frame(); CHECK(!click(B_REVIEW_MISSED), "no Review mistakes for words only");
     pendingUnlocks.push_back({Script::Hiragana, 5}); missed = {{"h:あ", "あ", "a", "o"}}; frame();
@@ -194,7 +194,7 @@ int App::selfTest(const std::string& shotDir) {
   CHECK(click(B_CART0 + 1), "stages cart"); CHECK(screen == Screen::Stages, "stage map");
   shot("stages");
   CHECK(click(B_STAGE0 + 0), "select stage 1"); frame();
-  { const Button* a = find(B_STAGE_ACTION); CHECK(a && a->label == "Replay lesson", "replay label"); }
+  { const Button* a = find(B_STAGE_ACTION); CHECK(a && a->label == tr("Replay lesson"), "replay label"); }
   CHECK(click(B_STAGE_ACTION), "replay"); CHECK(screen == Screen::Lesson && lessonReplay, "replay lesson");
   finishLessonFlow(); CHECK(screen == Screen::Stages, "replay returns to map");
   CHECK(click(B_STAGE0 + 6), "select locked stage"); shot("stages_locked");
@@ -336,14 +336,14 @@ int App::selfTest(const std::string& shotDir) {
     CHECK(!tick(SDL_GetTicks() + 1000) || true, "tick"); shot("streak_unlit");
     for (int n : {3, 12, 45, 120}) { prog.streak = n; prog.lastGoalDay = today; shot("streak_" + std::to_string(n)); }
     prog.streak = ks; prog.bestStreak = kb; prog.lastGoalDay = kl; }
-  { const Button* rb = find(B_MODE0); CHECK(rb && rb->enabled && rb->sub.find("due") != std::string::npos, "review button shows due"); }
+  { const Button* rb = find(B_MODE0); CHECK(rb && rb->enabled && rb->sub.find(tr(" due")) != std::string::npos, "review button shows due"); }
   int dueBefore = int(prog.dueKana(data, Script::Hiragana).size());
   CHECK(click(B_MODE0), "review"); CHECK(screen == Screen::Drill && mode == Mode::Review, "review session");
   CHECK(sessionLen == std::min(prog.settings.sessionLen, dueBefore), "review length = due");
   for (int i = 0; i < 40 && screen == Screen::Drill; i++) {
     CHECK(prog.isDue(q.key) || i > 0, "review asks due kana");
     if (i == 0) shot("q_review");
-    answer(true, false); if (i == 0) { CHECK(feedbackNote.find("Next review") != std::string::npos || !correct, "next review note"); }
+    answer(true, false); if (i == 0) { CHECK(feedbackNote.find(tr("Next review in ")) != std::string::npos || !correct, "next review note"); }
   }
   CHECK(screen == Screen::Result, "review result"); shot("result_review");
   CHECK(int(prog.dueKana(data, Script::Hiragana).size()) < dueBefore, "reviews cleared");
@@ -364,7 +364,7 @@ int App::selfTest(const std::string& shotDir) {
     answer(true, false); answer(true, false);
     int sc = score, sess = prog.session; size_t nres = results.size();
     togglePause(); CHECK(click(B_MENU), "back to menu"); CHECK(screen == Screen::Home && sessionHeld(), "session held on Home");
-    const Button* pill = find(B_HOME_GO); CHECK(pill && pill->label.rfind("Continue", 0) == 0, "Home pill says Continue"); shot("home_continue");
+    const Button* pill = find(B_HOME_GO); CHECK(pill && pill->label.rfind(tr("Continue · "), 0) == 0, "Home pill says Continue"); shot("home_continue");
     CHECK(click(B_HOME_GO), "continue"); CHECK(screen == Screen::Drill && index == 2 && score == sc && results.size() == nres && prog.session == sess,
                                                "resumed at question 3 with the score kept, same session");
     // answered but not yet continued counts too
